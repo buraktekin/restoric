@@ -1,9 +1,16 @@
 # Restoric
 
-Restoric is an early-stage Go project. This repository currently contains the
-project scaffold, development tooling, and contribution policies only.
+Restoric is an explainable PostgreSQL Backup Restore Readiness Assessment
+Platform.
 
-No domain model or business logic has been implemented yet.
+It evaluates PostgreSQL backups and produces deterministic, evidence-based
+assessments of their recoverability before disaster strikes.
+
+Restoric does not perform backups or restores.
+
+Its purpose is to answer one question:
+
+> Can this backup be restored with confidence?
 
 ## Requirements
 
@@ -19,7 +26,7 @@ cd restoric
 make test
 ```
 
-## Development Commands
+## Development
 
 ```sh
 make build
@@ -31,11 +38,17 @@ make lint
 ## Repository Layout
 
 - `cmd/restoric`: application entry point.
+- `cmd/restoric-server`: future server entry point.
 - `internal`: private application packages.
 - `pkg`: public packages, if the project later exposes reusable APIs.
+- `configs`: configuration examples and defaults.
 - `docs/adr`: architecture decision records.
+- `docs/architecture`: architecture notes and diagrams.
+- `docs/engineering`: engineering practices and project conventions.
+- `docs/postgres`: PostgreSQL-specific notes.
+- `docs/roadmap`: planning documents.
 - `scripts`: helper scripts.
-- `test`: external test fixtures and integration test assets.
+- `testdata`: test fixtures and sample inputs.
 
 ## License
 
