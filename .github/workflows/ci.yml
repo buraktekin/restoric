@@ -27,15 +27,20 @@ jobs:
       - name: Build
         run: make build
 
-      - name: Test
-        run: make test
+      - name: Format
+        run: make fmt
 
       - name: Vet
         run: make vet
+
+      - name: Test
+        run: make test
+
+      - name: Coverage
+        run: make coverage
 
       - name: Lint
         uses: golangci/golangci-lint-action@v8
         with:
           version: v2.8.0
           args: --timeout=5m
-
