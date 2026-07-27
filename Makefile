@@ -39,6 +39,9 @@ coverage:
 .PHONY: check
 check: fmt vet lint test
 
+.PHONY: all
+all: check build
+
 .PHONY: clean
 clean:
 	rm -rf $(BIN_DIR) coverage.out .cache
