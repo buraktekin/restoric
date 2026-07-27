@@ -65,6 +65,15 @@ PostgreSQL parser, database proxy, storage system, or monitoring replacement.
 - Make failures explicit, actionable, and testable.
 - Document architectural decisions that change long-term project direction.
 
+### Backward Compatibility
+
+Public interfaces, APIs, report formats, and evidence schemas should evolve
+carefully.
+
+Breaking changes should be avoided unless explicitly approved through an ADR.
+
+When a breaking change is necessary, prefer additive evolution over replacement.
+
 ## Repository Workflow
 
 - Use focused branches for changes.
@@ -138,4 +147,3 @@ must not recreate parallel versions of the same concepts.
 - Use ADRs for architectural decisions.
 - Preserve deterministic behavior and evidence-first design.
 - Do not duplicate business entities outside `internal/domain`.
-
