@@ -1,0 +1,20 @@
+# Build outputs
+bin/
+dist/
+coverage.out
+.cache/
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
