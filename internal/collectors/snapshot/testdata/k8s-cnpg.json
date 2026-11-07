@@ -1,0 +1,10 @@
+{"apiVersion":"v1","kind":"List","items":[
+ {"metadata":{"name":"pg-main-20261107","labels":{"cnpg.io/cluster":"pg-main","cnpg.io/backupName":"pg-main-20261107","cnpg.io/pvcRole":"PG_DATA"}},
+  "spec":{"source":{"persistentVolumeClaimName":"pg-main-1"}},
+  "status":{"boundVolumeSnapshotContentName":"snapcontent-aaa","creationTime":"2026-11-07T02:00:01Z","readyToUse":true}},
+ {"metadata":{"name":"pg-main-20261107-wal","labels":{"cnpg.io/cluster":"pg-main","cnpg.io/backupName":"pg-main-20261107","cnpg.io/pvcRole":"PG_WAL"}},
+  "spec":{"source":{"persistentVolumeClaimName":"pg-main-1-wal"}},
+  "status":{"boundVolumeSnapshotContentName":"snapcontent-bbb","creationTime":"2026-11-07T02:00:01Z","readyToUse":false}},
+ {"metadata":{"name":"other-backup","labels":{"cnpg.io/cluster":"pg-main","cnpg.io/backupName":"pg-main-20261106","cnpg.io/pvcRole":"PG_DATA"}},
+  "spec":{"source":{"persistentVolumeClaimName":"pg-main-1"}},
+  "status":{"creationTime":"2026-11-06T02:00:01Z","readyToUse":true}}]}

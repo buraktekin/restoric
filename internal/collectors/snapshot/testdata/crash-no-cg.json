@@ -1,0 +1,5 @@
+{"schema":"restoric.snapshotset/v1","cluster":"pg-main","name":"nightly-split","method":"crash_consistent","pg_version":"16",
+ "expected_roles":["data","wal"],
+ "volumes":[
+  {"role":"data","name":"pg-main-1","id":"snap-1a","ready":true,"created_at":"2026-11-07T02:00:00Z","encrypted":false},
+  {"role":"wal","name":"pg-main-1-wal","id":"snap-1b","ready":true,"created_at":"2026-11-07T02:00:04.250Z","encrypted":false}]}
