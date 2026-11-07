@@ -78,6 +78,7 @@ level has a `pass` finding.
 - P05 Timeline history file missing for a timeline switch on the path
 - P06 Tablespace map / symlinks not captured
 - P07 System identifier mismatch between base backup and WAL
+- P08 Archived WAL segment corrupted (SHA1 or decompression failure)
 
 **Logical**
 - L01 `pg_restore --list` cannot read the TOC
@@ -90,7 +91,7 @@ level has a `pass` finding.
 - S02 Volumes not captured atomically (no consistency group / crash-consistent
   point), and no `pg_backup_start`/`pg_backup_stop` bracket
 - S03 Snapshot not in completed state
-- S04 Restore depends on crash recovery but `pg_wal` was not in the same atomic set
+- S04 Restore depends on crash recovery but `pg_wal` was not in the same atomic set (implemented as part of S01 + S02 in v0.0.1)
 - S05 Roll-forward requested but WAL archive does not start at or before the snapshot point
 
 S01, S02 and S04 are the most common silent killers of snapshot-based

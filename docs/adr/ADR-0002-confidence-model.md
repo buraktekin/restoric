@@ -25,7 +25,7 @@ level fully satisfied.
 | 2     | Structurally sound   | L1 + all family structure/continuity rules (P01–P07 / L01–L04 / S01–S05), F03 | 0.80 |
 | 3     | Integrity verified   | L2 + checksum verification (P02 / full-read of dump / snapshot state), F02, F04 | 0.90 |
 | 4     | Restore proven       | L3 + restore drill of this exact recovery point that reached a running server (F05) | 0.97 |
-| 5     | Data verified        | L4 + post-restore validation in the same drill: `amcheck`, full read (`pg_dump > /dev/null`), row-count/canary checks vs. source | 0.995 |
+| 5     | Data verified        | L4 + post-restore validation in the same drill: `amcheck` and full read (`pg_dumpall > /dev/null`) required; any custom checks supplied must also pass | 0.995 |
 
 Rules:
 

@@ -37,7 +37,13 @@ record:
 }
 ```
 
-Records whose `recovery_point_hash` does not match the assessed recovery
+Implementation note (v0.0.1): the binding field is `base_hash`, the SHA-256
+of the base artifact (pgBackRest `backup.manifest`, the dump file, or the
+sorted snapshot IDs), because WAL keeps growing after a drill. WAL beyond the
+drill's target is covered by levels 2 and 3. Signatures are HMAC-SHA256 with a
+shared key (`hmac-sha256:` prefix); asymmetric signatures are planned.
+
+Records whose `base_hash` does not match the assessed recovery
 point, that are unsigned, or that are older than the freshness window are
 recorded but do not satisfy F05.
 
