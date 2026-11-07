@@ -41,3 +41,24 @@ jobs:
         with:
           version: v2.8.0
           args: --timeout=5m
+
+  e2e:
+    name: End-to-end lab (PostgreSQL 16 + pgBackRest)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Install PostgreSQL and pgBackRest
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 pgbackrest
+          sudo systemctl stop postgresql || true
+
+      - name: Run lab
+        run: sudo env "PATH=$PATH" GOFLAGS=-buildvcs=false scripts/e2e-lab.sh
