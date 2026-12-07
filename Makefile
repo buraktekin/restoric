@@ -2,14 +2,6 @@ GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 BINARY ?= restoric
 BIN_DIR ?= bin
-GOCACHE ?= $(CURDIR)/.cache/go-build
-GOMODCACHE ?= $(CURDIR)/.cache/go-mod
-GOLANGCI_LINT_CACHE ?= $(CURDIR)/.cache/golangci-lint
-
-export GOCACHE
-export GOMODCACHE
-export GOLANGCI_LINT_CACHE
-
 .PHONY: build
 build:
 	mkdir -p $(BIN_DIR)
@@ -17,7 +9,7 @@ build:
 
 .PHONY: test
 test:
-	$(GO) test ./...
+	$(GO) test -race ./...
 
 .PHONY: vet
 vet:
@@ -31,17 +23,24 @@ lint:
 fmt:
 	$(GO) fmt ./...
 
+# fmt-check fails when any file is not gofmt-formatted. Use it in CI;
+# `fmt` rewrites files and therefore can never fail.
+.PHONY: fmt-check
+fmt-check:
+	@unformatted="$$(gofmt -l $$(git ls-files '*.go'))"; \
+	if [ -n "$$unformatted" ]; then echo "gofmt needed:"; echo "$$unformatted"; exit 1; fi
+
 .PHONY: coverage
 coverage:
-	$(GO) test -coverprofile=coverage.out ./...
+	$(GO) test -race -coverprofile=coverage.out ./...
 	$(GO) tool cover -func=coverage.out
 
 .PHONY: check
-check: fmt vet lint test
+check: fmt-check vet lint test
 
 .PHONY: all
 all: check build
 
 .PHONY: clean
 clean:
-	rm -rf $(BIN_DIR) coverage.out .cache
+	rm -rf $(BIN_DIR) coverage.out
