@@ -60,7 +60,7 @@ func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
 func run(args []string, out, errw io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprint(errw, usage)
+		_, _ = fmt.Fprint(errw, usage)
 		return 2
 	}
 	var err error
@@ -77,14 +77,14 @@ func run(args []string, out, errw io.Writer) int {
 	case "drill":
 		err = drillCmd(args[1:], out)
 	case "version":
-		fmt.Fprintln(out, "restoric", version.Version, "ruleset", rules.Version)
+		_, err = fmt.Fprintln(out, "restoric", version.Version, "ruleset", rules.Version)
 	case "help", "-h", "--help":
-		fmt.Fprint(out, usage)
+		_, err = fmt.Fprint(out, usage)
 	default:
 		err = fmt.Errorf("unknown command %q", args[0])
 	}
 	if err != nil {
-		fmt.Fprintln(errw, "restoric:", err)
+		_, _ = fmt.Fprintln(errw, "restoric:", err)
 		return 2
 	}
 	return code
@@ -323,8 +323,8 @@ func drillCmd(args []string, out io.Writer) error {
 		if !ok {
 			return errors.New("drill record invalid: " + why)
 		}
-		fmt.Fprintln(out, "drill record signature valid")
-		return nil
+		_, err = fmt.Fprintln(out, "drill record signature valid")
+		return err
 	}
 	return fmt.Errorf("unknown drill command %q", args[0])
 }

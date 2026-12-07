@@ -136,7 +136,7 @@ func sniff(path string, d *evidence.Dump) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only
 	head := make([]byte, 512)
 	n, _ := io.ReadFull(f, head)
 	head = head[:n]
@@ -198,7 +198,7 @@ func hashFile(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
@@ -229,7 +229,7 @@ func hashDir(dir string) (int64, string, error) {
 		st, _ := os.Stat(p)
 		size += st.Size()
 		rel, _ := filepath.Rel(dir, p)
-		fmt.Fprintf(h, "%s %s\n", fh, rel)
+		_, _ = fmt.Fprintf(h, "%s %s\n", fh, rel) // hash.Hash.Write never fails
 	}
 	return size, "sha256:" + hex.EncodeToString(h.Sum(nil)), nil
 }

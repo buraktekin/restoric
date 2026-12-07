@@ -23,8 +23,12 @@ func gz(t *testing.T, b []byte) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	w := gzip.NewWriter(&buf)
-	w.Write(b)
-	w.Close()
+	if _, err := w.Write(b); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
 	return buf.Bytes()
 }
 
@@ -126,7 +130,9 @@ func TestDetectsGapAndCorruption(t *testing.T) {
 	if f.MismatchCount != 1 {
 		t.Fatalf("corruption not detected: %+v", f)
 	}
-	os.Remove(filepath.Join(repo, "backup/demo/F1/pg_data/PG_VERSION.gz"))
+	if err := os.Remove(filepath.Join(repo, "backup/demo/F1/pg_data/PG_VERSION.gz")); err != nil {
+		t.Fatal(err)
+	}
 	_, f, _ = collect(t, repo)
 	if f.MissingCount != 1 {
 		t.Fatalf("missing file not detected: %+v", f)

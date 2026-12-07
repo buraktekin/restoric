@@ -219,7 +219,7 @@ func sha1File(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only
 	h := sha1.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
@@ -244,7 +244,7 @@ func contentMatches(path, ext, want string) bool {
 	if err != nil {
 		return false
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only
 	r, err := decompressor(ext, f)
 	if err != nil {
 		return false
@@ -335,7 +335,7 @@ func verifySegment(s segFile) evidence.WALSegmentCheck {
 		c.Problem = "unreadable: " + err.Error()
 		return c
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only
 	r, err := decompressor(s.ext, f)
 	if err != nil {
 		c.Problem = err.Error()

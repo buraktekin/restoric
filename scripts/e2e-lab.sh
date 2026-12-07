@@ -14,7 +14,14 @@ PASS=0; FAILS=0
 
 as_pg() { su postgres -s /bin/bash -c "$*"; }
 cleanup() { as_pg "$PG_BIN/pg_ctl -D $LAB/pgdata -m fast stop" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
+on_exit() {
+  local code=$?
+  if [[ $code != 0 ]]; then
+    for f in "$LAB"/*.log; do [[ -f $f ]] && { echo "---- $f"; tail -40 "$f"; }; done
+  fi
+  cleanup
+}
+trap on_exit EXIT
 
 expect() { # name expected-exit expected-level -- restoric args...
   local name=$1 want=$2 level=$3; shift 4
@@ -32,6 +39,9 @@ expect() { # name expected-exit expected-level -- restoric args...
 echo "== build"
 cleanup; rm -rf "$LAB"; mkdir -p "$LAB"; chmod 755 "$LAB"
 (cd "$ROOT" && go build -o "$R" ./cmd/restoric)
+# The postgres user may not be able to enter the checkout (on GitHub runners
+# /home/runner is 0750), so stage everything it runs inside the lab directory.
+mkdir -p "$LAB/bin" && cp "$ROOT"/scripts/drill-*.sh "$LAB/bin/" && chmod 755 "$LAB/bin"/* "$R"
 export RESTORIC="$R" RESTORIC_DRILL_KEY=${RESTORIC_DRILL_KEY:-$(head -c 32 /dev/urandom | base64)}
 chown postgres "$LAB"
 
@@ -72,10 +82,10 @@ ROWS=$(as_pg "$PSQL -Atc 'select count(*) from orders'")
 echo "select count(*) = $ROWS from orders" > "$LAB/checks.sql"; chmod 644 "$LAB/checks.sql"
 
 echo "== drills"
-as_pg "RESTORIC_DRILL_KEY='$RESTORIC_DRILL_KEY' RESTORIC=$R PGBACKREST_CONFIG=$LAB/pgbackrest.conf REPO_PATH=$LAB/repo PG_BIN=$PG_BIN CHECKS_SQL=$LAB/checks.sql $ROOT/scripts/drill-pgbackrest.sh lab > $LAB/drill.json 2>$LAB/drill.log"
+as_pg "RESTORIC_DRILL_KEY='$RESTORIC_DRILL_KEY' RESTORIC=$R PGBACKREST_CONFIG=$LAB/pgbackrest.conf REPO_PATH=$LAB/repo PG_BIN=$PG_BIN CHECKS_SQL=$LAB/checks.sql $LAB/bin/drill-pgbackrest.sh lab > $LAB/drill.json 2>$LAB/drill.log"
 as_pg "$PG_BIN/pg_dump -h $LAB -p $PORT -Fc -f $LAB/app.dump postgres && $PG_BIN/pg_dump -h $LAB -p $PORT -f $LAB/app.sql postgres && $PG_BIN/pg_dumpall -h $LAB -p $PORT --globals-only -f $LAB/globals.sql"
 (cd "$LAB" && sha256sum app.dump > app.dump.sha256 && sha256sum app.sql > app.sql.sha256)
-as_pg "RESTORIC_DRILL_KEY='$RESTORIC_DRILL_KEY' RESTORIC=$R PG_BIN=$PG_BIN CHECKS_SQL=$LAB/checks.sql $ROOT/scripts/drill-pgdump.sh $LAB/app.dump $LAB/globals.sql > $LAB/dump-drill.json 2>$LAB/dump-drill.log"
+as_pg "RESTORIC_DRILL_KEY='$RESTORIC_DRILL_KEY' RESTORIC=$R PG_BIN=$PG_BIN CHECKS_SQL=$LAB/checks.sql $LAB/bin/drill-pgdump.sh $LAB/app.dump $LAB/globals.sql > $LAB/dump-drill.json 2>$LAB/dump-drill.log"
 
 echo "== physical scenarios"
 B=(--stanza lab --config "$LAB/pgbackrest.conf" --pg-bin "$PG_BIN")
