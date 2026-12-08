@@ -12,7 +12,18 @@
 
 Common flags: `--drill` (repeatable), `--pg-bin` (repeatable), `--target-version`,
 `--threshold` (default 0.99), `--drill-max-age` (default 168h), `--format text|json`,
-`--save-evidence`, `--as-of`.
+`--color auto|always|never` (default auto: colour only in a terminal, off when
+`NO_COLOR` is set), `--save-evidence`, `--as-of`.
+
+New to Restoric? Start with the [hands-on walkthrough](walkthrough.md).
+
+## Reading the text report
+
+Each finding leads with what Restoric found; the dimmed line below names the
+failure mode the rule guards against. `PASS` means the risk was ruled out,
+`FAIL` means it was found, `??` means Restoric could not check it (which never
+counts as a pass). "next steps" lists one line per distinct fix and the rules
+it resolves.
 
 ## Assurance levels
 
@@ -75,5 +86,7 @@ or `tablespace:<name>`.
 - `scripts/drill-pgdump.sh DUMP [GLOBALS]`: restores into a throwaway cluster
   with stop-on-error, then the same validations.
 
-Each prints a signed record. Keep `RESTORIC_DRILL_KEY` out of the repository and
+Each prints a signed record. `CHECKS_SQL` points to a file with one query per
+line, each of which must return `t`; for `drill-pgbackrest.sh`, `CHECKS_DB`
+picks the database they run in (default `postgres`). Keep `RESTORIC_DRILL_KEY` out of the repository and
 away from hosts that should not vouch for restores.
