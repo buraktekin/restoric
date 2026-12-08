@@ -17,34 +17,104 @@ func JSON(w io.Writer, a domain.Assessment) error {
 	return enc.Encode(a)
 }
 
-var mark = map[domain.Result]string{domain.Pass: "PASS", domain.Fail: "FAIL", domain.Unknown: " ?? "}
+// Options controls the text view.
+type Options struct {
+	Color bool // ANSI colours; callers decide (TTY, NO_COLOR, --color)
+}
+
+// palette maps roles to ANSI sequences; all empty when colour is off.
+type palette struct{ reset, bold, dim, green, red, yellow, cyan, magenta string }
+
+func newPalette(on bool) palette {
+	if !on {
+		return palette{}
+	}
+	return palette{
+		reset: "\x1b[0m", bold: "\x1b[1m", dim: "\x1b[2m", green: "\x1b[32m",
+		red: "\x1b[31m", yellow: "\x1b[33m", cyan: "\x1b[36m", magenta: "\x1b[35m",
+	}
+}
+
+const barWidth = 30
+
+// bar draws a confidence bar, e.g. ███████░░░.
+func bar(conf float64) string {
+	n := int(conf*barWidth + 0.5)
+	if n > barWidth {
+		n = barWidth
+	}
+	return strings.Repeat("█", n) + strings.Repeat("░", barWidth-n)
+}
 
 // Text writes a human-readable report.
-func Text(w io.Writer, a domain.Assessment) error {
+func Text(w io.Writer, a domain.Assessment, o Options) error {
+	p := newPalette(o.Color)
 	var b strings.Builder
 	rp := a.RecoveryPoint
-	fmt.Fprintf(&b, "Restoric %s  ruleset %s  as of %s\n", a.RestoricVersion, a.RulesetVersion, a.AsOf.Format("2006-01-02 15:04:05Z"))
-	fmt.Fprintf(&b, "Recovery point: %s %s -> %s\n", rp.Family, rp.ID, rp.Target)
-	fmt.Fprintf(&b, "Base hash:      %s\n\n", rp.BaseHash)
-	fmt.Fprintf(&b, "VERDICT: %s   confidence %.1f%% (threshold %.1f%%)   level %d/5 %s\n\n",
-		a.Verdict, a.Confidence*100, a.Threshold*100, a.AssuranceLevel, a.LevelName)
+
+	fmt.Fprintf(&b, "%s%s▌RESTORIC%s %s%s · ruleset %s · as of %s%s\n\n",
+		p.bold, p.cyan, p.reset, p.dim, a.RestoricVersion, a.RulesetVersion, a.AsOf.Format("2006-01-02 15:04:05Z"), p.reset)
+	fmt.Fprintf(&b, "  %starget%s     %s %s → %s\n", p.dim, p.reset, rp.Family, rp.ID, rp.Target)
+	fmt.Fprintf(&b, "  %sbase hash%s  %s\n\n", p.dim, p.reset, shortHash(rp.BaseHash))
+
+	vc := p.red
+	if a.Verdict == domain.Ready {
+		vc = p.green
+	}
+	fmt.Fprintf(&b, "  %s%s%s%s  %s%s%s %s%.1f%%%s  %slevel %d/5 · %s · need %.0f%%%s\n\n",
+		p.bold, vc, a.Verdict, p.reset, vc, bar(a.Confidence), p.reset,
+		p.bold, a.Confidence*100, p.reset, p.dim, a.AssuranceLevel, a.LevelName, a.Threshold*100, p.reset)
+
 	cur := 0
 	for _, f := range a.Findings {
 		if f.Level != cur {
 			cur = f.Level
-			fmt.Fprintf(&b, "Level %d  %s (ceiling %.1f%%)\n", cur, domain.LevelNames[cur], domain.Ceilings[cur]*100)
-		}
-		fmt.Fprintf(&b, "  [%s] %-4s %s\n         %s\n", mark[f.Result], f.RuleID, f.FailureMode, f.Explanation)
-	}
-	if len(a.Gaps) > 0 {
-		b.WriteString("\nTo raise confidence:\n")
-		for _, g := range a.Gaps {
-			if g.Remedy != "" {
-				fmt.Fprintf(&b, "  - %s (L%d): %s\n", g.RuleID, g.Level, g.Remedy)
+			reached := cur <= a.AssuranceLevel
+			lc := p.dim
+			tick := "·"
+			if reached {
+				lc, tick = p.cyan, "✓"
 			}
+			fmt.Fprintf(&b, "  %s%s L%d %s%s %s(up to %.1f%%)%s\n", lc, tick, cur, domain.LevelNames[cur], p.reset, p.dim, domain.Ceilings[cur]*100, p.reset)
+		}
+		mark, mc := "PASS", p.green
+		switch f.Result {
+		case domain.Fail:
+			mark, mc = "FAIL", p.red
+		case domain.Unknown:
+			mark, mc = " ?? ", p.yellow
+		}
+		// Lead with what was found; the rule name says what it guards against.
+		fmt.Fprintf(&b, "    %s%s%s %s%-4s%s %s\n", mc, mark, p.reset, p.bold, f.RuleID, p.reset, f.Explanation)
+		fmt.Fprintf(&b, "              %sguards against: %s%s\n", p.dim, lower(f.FailureMode), p.reset)
+	}
+	var remedies []domain.Finding
+	for _, g := range a.Gaps {
+		if g.Remedy != "" {
+			remedies = append(remedies, g)
 		}
 	}
-	b.WriteString("\nCeilings are policy (ADR-0002), not measured probabilities.\n")
+	if len(remedies) > 0 {
+		fmt.Fprintf(&b, "\n  %s%s▶ next steps%s\n", p.bold, p.magenta, p.reset)
+		for _, g := range remedies {
+			fmt.Fprintf(&b, "    %s%s%s %s\n", p.yellow, g.RuleID, p.reset, g.Remedy)
+		}
+	}
+	fmt.Fprintf(&b, "\n  %sConfidence ceilings are policy (ADR-0002), not measured probabilities.%s\n", p.dim, p.reset)
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func lower(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToLower(s[:1]) + s[1:]
+}
+
+func shortHash(h string) string {
+	if len(h) > 7+16 {
+		return h[:7+16] + "…"
+	}
+	return h
 }

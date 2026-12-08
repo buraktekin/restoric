@@ -120,7 +120,7 @@ func TestDeterministicReport(t *testing.T) {
 		t.Fatal("same inputs produced different reports")
 	}
 	var txt bytes.Buffer
-	if err := report.Text(&txt, Assess(rp, s, rules.DefaultPolicy(), at, "test")); err != nil || !bytes.Contains(txt.Bytes(), []byte("READY")) {
+	if err := report.Text(&txt, Assess(rp, s, rules.DefaultPolicy(), at, "test"), report.Options{}); err != nil || !bytes.Contains(txt.Bytes(), []byte("READY")) {
 		t.Fatalf("text report: %v", err)
 	}
 }
