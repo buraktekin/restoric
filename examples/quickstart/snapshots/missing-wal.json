@@ -1,0 +1,12 @@
+{
+  "schema": "restoric.snapshotset/v1",
+  "cluster": "shop",
+  "name": "data-volume-only",
+  "method": "crash_consistent",
+  "pg_version": "16",
+  "expected_roles": ["data", "wal"],
+  "volumes": [
+    {"role": "data", "name": "shop-data", "id": "snap-2c01", "ready": true,
+     "created_at": "2026-12-08T02:00:00Z", "encrypted": false}
+  ]
+}
