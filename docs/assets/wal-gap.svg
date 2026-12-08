@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="995" height="1066" viewBox="0 0 995 1066" role="img" aria-label="restoric terminal: wal-gap">
+<style>text{font-family:ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace;font-size:13.5px;white-space:pre}</style>
+<rect width="995" height="1066" rx="10" fill="#0b0f14"/>
+<path d="M0 10a10 10 0 0 1 10-10h975a10 10 0 0 1 10 10v22H0z" fill="#151b23"/>
+<circle cx="20" cy="16" r="6" fill="#ff5f57"/><circle cx="40" cy="16" r="6" fill="#febc2e"/><circle cx="60" cy="16" r="6" fill="#28c840"/>
+<text x="498" y="21" fill="#6b7785" text-anchor="middle" font-size="12">restoric-lab — wal-gap</text>
+<text x="20.0" y="52.0" fill="#5af78e" font-weight="700" textLength="170.1" lengthAdjust="spacingAndGlyphs">postgres@restoric-lab</text>
+<text x="190.1" y="52.0" fill="#57c7ff" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">:/lab</text>
+<text x="230.6" y="52.0" fill="#f0f6fc" font-weight="700" textLength="16.2" lengthAdjust="spacingAndGlyphs">$ </text>
+<text x="246.8" y="52.0" fill="#f0f6fc" textLength="631.8" lengthAdjust="spacingAndGlyphs">rm /lab/repo-gap/archive/shop/16-1/0000000100000000/000000010000000000000006-*</text>
+<text x="20.0" y="72.2" fill="#5af78e" font-weight="700" textLength="170.1" lengthAdjust="spacingAndGlyphs">postgres@restoric-lab</text>
+<text x="190.1" y="72.2" fill="#57c7ff" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">:/lab</text>
+<text x="230.6" y="72.2" fill="#f0f6fc" font-weight="700" textLength="16.2" lengthAdjust="spacingAndGlyphs">$ </text>
+<text x="246.8" y="72.2" fill="#f0f6fc" textLength="567.0" lengthAdjust="spacingAndGlyphs">restoric assess pgbackrest --repo /lab/repo-gap --stanza shop --config</text>
+<text x="52.4" y="92.5" fill="#f0f6fc" textLength="445.5" lengthAdjust="spacingAndGlyphs">/etc/pgbackrest/pgbackrest.conf --drill /lab/drill.json</text>
+<text x="20.0" y="112.8" fill="#57c7ff" font-weight="700" textLength="72.9" lengthAdjust="spacingAndGlyphs">▌RESTORIC</text>
+<text x="101.0" y="112.8" fill="#6b7785" textLength="477.9" lengthAdjust="spacingAndGlyphs">0.0.1 · ruleset 2026.11-v0.0.1 · as of 2026-12-08 20:11:09Z</text>
+<text x="36.2" y="153.2" fill="#6b7785" textLength="48.6" lengthAdjust="spacingAndGlyphs">target</text>
+<text x="84.8" y="153.2" fill="#c9d1d9" textLength="769.5" lengthAdjust="spacingAndGlyphs">     physical shop/20261208-210947F → latest archived WAL 000000010000000000000007 (timeline 1)</text>
+<text x="36.2" y="173.5" fill="#6b7785" textLength="72.9" lengthAdjust="spacingAndGlyphs">base hash</text>
+<text x="109.1" y="173.5" fill="#c9d1d9" textLength="210.6" lengthAdjust="spacingAndGlyphs">  sha256:94076e6425df9061…</text>
+<text x="36.2" y="214.0" fill="#ff5c57" font-weight="700" textLength="72.9" lengthAdjust="spacingAndGlyphs">NOT_READY</text>
+<text x="125.3" y="214.0" fill="#ff5c57" textLength="243.0" lengthAdjust="spacingAndGlyphs">███████████████░░░░░░░░░░░░░░░</text>
+<text x="376.4" y="214.0" fill="#f0f6fc" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">50.0%</text>
+<text x="433.1" y="214.0" fill="#6b7785" textLength="243.0" lengthAdjust="spacingAndGlyphs">level 1/5 · Present · need 99%</text>
+<text x="36.2" y="254.5" fill="#57c7ff" textLength="97.2" lengthAdjust="spacingAndGlyphs">✓ L1 Present</text>
+<text x="141.5" y="254.5" fill="#6b7785" textLength="105.3" lengthAdjust="spacingAndGlyphs">(up to 50.0%)</text>
+<text x="52.4" y="274.8" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="274.8" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F01 </text>
+<text x="125.3" y="274.8" fill="#c9d1d9" textLength="421.2" lengthAdjust="spacingAndGlyphs"> full backup 20261208-210947F present in backup.info</text>
+<text x="133.4" y="295.0" fill="#6b7785" textLength="453.6" lengthAdjust="spacingAndGlyphs">guards against: base backup missing or flagged as failed</text>
+<text x="52.4" y="315.2" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="315.2" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P01 </text>
+<text x="125.3" y="315.2" fill="#c9d1d9" textLength="672.3" lengthAdjust="spacingAndGlyphs"> manifest present and consistent with backup.info (LSN range, WAL range, system id)</text>
+<text x="133.4" y="335.5" fill="#6b7785" textLength="445.5" lengthAdjust="spacingAndGlyphs">guards against: backup manifest missing or inconsistent</text>
+<text x="36.2" y="355.8" fill="#6b7785" textLength="186.3" lengthAdjust="spacingAndGlyphs">· L2 Structurally sound</text>
+<text x="230.6" y="355.8" fill="#6b7785" textLength="105.3" lengthAdjust="spacingAndGlyphs">(up to 80.0%)</text>
+<text x="52.4" y="376.0" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="376.0" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P03 </text>
+<text x="125.3" y="376.0" fill="#c9d1d9" textLength="785.7" lengthAdjust="spacingAndGlyphs"> all 1 WAL segments 000000010000000000000004..000000010000000000000004 needed for consistency are</text>
+<text x="133.4" y="396.2" fill="#c9d1d9" textLength="64.8" lengthAdjust="spacingAndGlyphs">archived</text>
+<text x="133.4" y="416.5" fill="#6b7785" textLength="461.7" lengthAdjust="spacingAndGlyphs">guards against: WAL needed for backup consistency missing</text>
+<text x="52.4" y="436.8" fill="#ff5c57" textLength="32.4" lengthAdjust="spacingAndGlyphs">FAIL</text>
+<text x="92.9" y="436.8" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P04 </text>
+<text x="125.3" y="436.8" fill="#c9d1d9" textLength="801.9" lengthAdjust="spacingAndGlyphs"> WAL gap: 1 segment(s) missing between 000000010000000000000004 and 000000010000000000000007 (first</text>
+<text x="133.4" y="457.0" fill="#c9d1d9" textLength="558.9" lengthAdjust="spacingAndGlyphs">missing: 000000010000000000000006); PITR beyond the gap is impossible</text>
+<text x="133.4" y="477.2" fill="#6b7785" textLength="494.1" lengthAdjust="spacingAndGlyphs">guards against: WAL gap between backup end and restore target</text>
+<text x="52.4" y="497.5" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="497.5" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P05 </text>
+<text x="125.3" y="497.5" fill="#c9d1d9" textLength="315.9" lengthAdjust="spacingAndGlyphs"> single timeline 1, no switch to follow</text>
+<text x="133.4" y="517.8" fill="#6b7785" textLength="437.4" lengthAdjust="spacingAndGlyphs">guards against: timeline history missing or unassessed</text>
+<text x="52.4" y="538.0" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="538.0" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P07 </text>
+<text x="125.3" y="538.0" fill="#c9d1d9" textLength="558.9" lengthAdjust="spacingAndGlyphs"> system id 7717027947066294930 matches in all 3 inspected WAL headers</text>
+<text x="133.4" y="558.2" fill="#6b7785" textLength="405.0" lengthAdjust="spacingAndGlyphs">guards against: WAL belongs to a different cluster</text>
+<text x="52.4" y="578.5" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="578.5" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F03 </text>
+<text x="125.3" y="578.5" fill="#c9d1d9" textLength="526.5" lengthAdjust="spacingAndGlyphs"> retained (retention-full=2); expires after 2 more full backup(s)</text>
+<text x="133.4" y="598.8" fill="#6b7785" textLength="534.6" lengthAdjust="spacingAndGlyphs">guards against: retention policy unknown or will remove the backup</text>
+<text x="36.2" y="619.0" fill="#6b7785" textLength="186.3" lengthAdjust="spacingAndGlyphs">· L3 Integrity verified</text>
+<text x="230.6" y="619.0" fill="#6b7785" textLength="105.3" lengthAdjust="spacingAndGlyphs">(up to 90.0%)</text>
+<text x="52.4" y="639.2" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="639.2" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P02 </text>
+<text x="125.3" y="639.2" fill="#c9d1d9" textLength="461.7" lengthAdjust="spacingAndGlyphs"> all 1286 repository files match their manifest checksums</text>
+<text x="133.4" y="659.5" fill="#6b7785" textLength="510.3" lengthAdjust="spacingAndGlyphs">guards against: backup files missing or corrupted in repository</text>
+<text x="52.4" y="679.8" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="679.8" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">P08 </text>
+<text x="125.3" y="679.8" fill="#c9d1d9" textLength="413.1" lengthAdjust="spacingAndGlyphs"> 3 archived WAL segments match their SHA1 checksums</text>
+<text x="133.4" y="700.0" fill="#6b7785" textLength="307.8" lengthAdjust="spacingAndGlyphs">guards against: archived WAL corrupted</text>
+<text x="52.4" y="720.2" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="720.2" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F02 </text>
+<text x="125.3" y="720.2" fill="#c9d1d9" textLength="226.8" lengthAdjust="spacingAndGlyphs"> repository is not encrypted</text>
+<text x="133.4" y="740.5" fill="#6b7785" textLength="429.3" lengthAdjust="spacingAndGlyphs">guards against: encryption key unavailable to restore</text>
+<text x="52.4" y="760.8" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="760.8" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F04 </text>
+<text x="125.3" y="760.8" fill="#c9d1d9" textLength="461.7" lengthAdjust="spacingAndGlyphs"> PostgreSQL 16.15 available at /usr/lib/postgresql/16/bin</text>
+<text x="133.4" y="781.0" fill="#6b7785" textLength="453.6" lengthAdjust="spacingAndGlyphs">guards against: matching PostgreSQL binaries unavailable</text>
+<text x="36.2" y="801.2" fill="#6b7785" textLength="153.9" lengthAdjust="spacingAndGlyphs">· L4 Restore proven</text>
+<text x="198.2" y="801.2" fill="#6b7785" textLength="105.3" lengthAdjust="spacingAndGlyphs">(up to 97.0%)</text>
+<text x="52.4" y="821.5" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="821.5" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F05a</text>
+<text x="125.3" y="821.5" fill="#c9d1d9" textLength="818.1" lengthAdjust="spacingAndGlyphs"> signed drill by drill-pgbackrest.sh at 2026-12-08T20:11Z restored to a running server (target end of</text>
+<text x="133.4" y="841.8" fill="#c9d1d9" textLength="251.1" lengthAdjust="spacingAndGlyphs">archive, promoted at 0/80000A0)</text>
+<text x="133.4" y="862.0" fill="#6b7785" textLength="486.0" lengthAdjust="spacingAndGlyphs">guards against: restore never proven for this recovery point</text>
+<text x="36.2" y="882.2" fill="#6b7785" textLength="145.8" lengthAdjust="spacingAndGlyphs">· L5 Data verified</text>
+<text x="190.1" y="882.2" fill="#6b7785" textLength="105.3" lengthAdjust="spacingAndGlyphs">(up to 99.5%)</text>
+<text x="52.4" y="902.5" fill="#5af78e" textLength="32.4" lengthAdjust="spacingAndGlyphs">PASS</text>
+<text x="92.9" y="902.5" fill="#f0f6fc" font-weight="700" textLength="32.4" lengthAdjust="spacingAndGlyphs">F05b</text>
+<text x="125.3" y="902.5" fill="#c9d1d9" textLength="680.4" lengthAdjust="spacingAndGlyphs"> all 5 post-restore checks passed (amcheck, full_read, custom_1, custom_2, custom_3)</text>
+<text x="133.4" y="922.8" fill="#6b7785" textLength="364.5" lengthAdjust="spacingAndGlyphs">guards against: restored data never validated</text>
+<text x="36.2" y="963.2" fill="#d58cff" font-weight="700" textLength="97.2" lengthAdjust="spacingAndGlyphs">▶ next steps</text>
+<text x="52.4" y="983.5" fill="#f3f99d" textLength="24.3" lengthAdjust="spacingAndGlyphs">P04</text>
+<text x="76.7" y="983.5" fill="#c9d1d9" textLength="745.2" lengthAdjust="spacingAndGlyphs"> Recovery stops at the gap. Find the missing segments or take a new full backup immediately.</text>
+<text x="36.2" y="1024.0" fill="#6b7785" textLength="567.0" lengthAdjust="spacingAndGlyphs">Confidence ceilings are policy (ADR-0002), not measured probabilities.</text>
+</svg>
