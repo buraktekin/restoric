@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/buraktekin/restoric/actions/workflows/ci.yml"><img src="https://github.com/buraktekin/restoric/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tested%20on-PostgreSQL%2016%20%C2%B7%20pgBackRest%202.50-336791?logo=postgresql&logoColor=white" alt="Tested on PostgreSQL 16 and pgBackRest 2.50">
+  <img src="https://img.shields.io/badge/tested%20on-PostgreSQL%2014%E2%80%9319%20%C2%B7%20pgBackRest%202.60-336791?logo=postgresql&logoColor=white" alt="Tested on PostgreSQL 14 to 19 and pgBackRest 2.60">
   <img src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.25+">
   <img src="https://img.shields.io/badge/status-v0.0.1%20MVP-d58cff" alt="v0.0.1 MVP">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
@@ -65,6 +65,7 @@ backup that `pgbackrest info` still reported as `status: ok`.
 | You do this | Restoric says | Rule |
 | --- | --- | --- |
 | One archived WAL file disappears | **50%** · WAL gap: recovery past it is impossible | `P04` |
+| A WAL file from another cluster lands in the archive | **50%** · system identifier mismatch | `P07` |
 | The WAL needed to make the backup consistent is missing | **50%** · the backup can never become consistent | `P03` |
 | One byte flips inside a backed-up file | **80%** · names the corrupted file | `P02` |
 | A WAL segment's content changes | **80%** · SHA1 mismatch | `P08` |
@@ -75,6 +76,7 @@ backup that `pgbackrest info` still reported as `status: ok`.
 | Volumes snapshotted seconds apart, no consistency group | **50%** · not one consistent point | `S02` |
 | The restore host has the wrong PostgreSQL major | **80%** · binaries unavailable | `F04` |
 | A drill record is edited, stale, or for another backup | drill ignored, stays at **90%** | `F05` |
+| A drill restore fails (e.g. missing roles) | **90%** · restore not proven | `F05a` |
 
 <p align="center">
   <img src="docs/assets/breakage.svg" alt="Several broken backups and their verdicts" width="900">
@@ -82,13 +84,14 @@ backup that `pgbackrest info` still reported as `status: ok`.
 
 ## Try it in 5 minutes
 
-All you need is Docker. The lab image contains PostgreSQL 16, pgBackRest,
-Restoric and a sample shop database. It's disposable and touches nothing on
-your machine.
+All you need is Docker. The lab image contains PostgreSQL (any major from 14
+to 19, default 18), pgBackRest, Restoric and a sample shop database. It's
+disposable and touches nothing on your machine.
 
 ```sh
 git clone https://github.com/buraktekin/restoric.git && cd restoric
 docker build -t restoric-lab -f examples/quickstart/Dockerfile .
+# or pick your version: docker build --build-arg PG_MAJOR=15 -t restoric-lab ...
 docker run --rm -it --hostname restoric-lab restoric-lab
 
 # inside the container:
@@ -184,21 +187,33 @@ jobs:
         with: { name: restore-evidence, path: evidence.json }
 ```
 
-## Status
+## Status and tested versions
 
-**v0.0.1** is a working MVP, tested end to end against real PostgreSQL 16 and
-pgBackRest 2.50 on every pull request (18 failure-injection scenarios plus
-the full walkthrough).
+**v0.0.1** is a working MVP. Every pull request, every push to `main` and a
+nightly run test it against **real** PostgreSQL and pgBackRest:
+
+| | |
+| --- | --- |
+| PostgreSQL | **14, 15, 16, 17, 18, 19**, the latest minor of each from apt.postgresql.org |
+| pgBackRest | 2.60, the current release from apt.postgresql.org |
+| Per version | all 12 walkthrough steps + 58 end-to-end assertions (exit code, level and the exact rule) |
+| Unit tests | every rule's pass/fail/unknown outcome, collectors, CLI, golden reports; ≥ 90% coverage (currently 94%) with the race detector |
+| Fuzzing | 6 parsers that read untrusted input (WAL names, LSNs, pgBackRest INI, dumps, drill records, snapshot manifests) |
+
+PostgreSQL 13 and older are past their community end of life and are not
+tested.
 
 | Backup family | Source | Without drill | With signed drill |
 | --- | --- | --- | --- |
 | Physical | pgBackRest repository on a local/POSIX path | up to 90% | 99.5% |
-| Logical | `pg_dump` custom, directory, tar or plain SQL | up to 90% | 99.5% |
+| Logical | `pg_dump` custom, tar or plain SQL (+ `.sha256` sidecar) | up to 90% | 99.5% |
+| Logical | `pg_dump` directory format | up to 80% (no checksum sidecar yet) | 80% |
 | Snapshot | Restoric manifest or CloudNativePG `VolumeSnapshot` JSON | up to 90% | 99.5% (no drill runner yet) |
 
 Not yet: S3/GCS/Azure repositories, encrypted pgBackRest repositories,
-WAL-G and Barman, assessment across timeline switches. See
-[limitations](docs/limitations.md).
+repository bundling, checksum verification of lz4/zstd-compressed WAL
+(reported as unknown, never as corrupt), WAL-G and Barman, assessment across
+timeline switches. See [limitations](docs/limitations.md).
 
 ## Documentation
 
@@ -213,14 +228,23 @@ WAL-G and Barman, assessment across timeline switches. See
 ## Development
 
 ```sh
-make check                  # gofmt check, vet, golangci-lint, tests
-sudo scripts/e2e-lab.sh     # real PostgreSQL + pgBackRest lab, 18 scenarios
+make check                  # gofmt check, vet, golangci-lint, tests + coverage gate (90%)
+make fuzz FUZZTIME=30s      # every fuzz target
+make golden-update          # after an intended change to report output
+make lab-test PG=17         # Docker: walkthrough + e2e lab for one PostgreSQL major
+sudo scripts/e2e-lab.sh     # e2e lab on this Linux host (needs PostgreSQL, pgbackrest, zstd)
 ```
+
+CI publishes one aggregate check, **`ci-ok`**, that is green only when every
+job passed (Go checks, fuzzing, and PostgreSQL 14–19). Make that the required
+status check in your branch ruleset; it keeps working when the version matrix
+changes.
 
 Screenshots in `docs/assets` are generated from real runs: inside the lab,
 `scripts/screenshots/capture.sh OUT` captures the output, then
 `python3 scripts/screenshots/ansi2svg.py OUT docs/assets` and
-`python3 scripts/screenshots/art.py docs/assets` render the images.
+`python3 scripts/screenshots/art.py docs/assets` render the images. The
+current screenshots were taken on PostgreSQL 16.
 
 Repository layout: `cmd/restoric` (CLI), `internal/assessment` (evidence,
 rules, engine, reports), `internal/collectors` (read-only collectors),

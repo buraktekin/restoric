@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Tested on PostgreSQL 14, 15, 16, 17, 18 and 19 with pgBackRest 2.60 on every
+  pull request, push to `main` and nightly. The lab image takes `PG_MAJOR`.
+- Fix: the WAL segment size comes from segment headers; non-default
+  `--wal-segsize` clusters were assessed with 16 MiB arithmetic.
+- Fix: lz4/zstd WAL that Restoric can't decompress is `unknown`, not reported
+  as corrupt. P07 checks a segment's cluster id even when its checksum fails.
+  Ruleset 2026.12-v0.0.2 (P07 and P08 at rule version 2).
+- Tests: every rule outcome, collectors, CLI, golden reports, 6 fuzz targets,
+  coverage gate at 90% (currently 94%); e2e lab grew from 18 to 58
+  assertions. CI exposes a single `ci-ok` check.
+
 - Text report: colours (`--color auto|always|never`, honours `NO_COLOR`), a
   confidence bar, findings that lead with the result, deduplicated next steps.
   The JSON report is unchanged.
