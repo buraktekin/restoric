@@ -17,7 +17,6 @@ set -euo pipefail
 
 LAB=${LAB:-/lab}
 QS=${QS:-$LAB/quickstart}
-ARCHIVE=$LAB/repo/archive/shop/16-1/0000000100000000
 
 say()  { printf '\n\033[1;35m## %s\033[0m\n' "$*"; }
 run()  { printf '\033[1;32m$\033[0m %s\n' "$*"; bash -o pipefail -c "$*"; }
@@ -26,7 +25,7 @@ show() { printf '\033[1;32m$\033[0m %s\n' "$*"; bash -o pipefail -c "$*" || echo
 key()  { RESTORIC_DRILL_KEY=$(cat "$LAB/drill.key"); export RESTORIC_DRILL_KEY; }
 
 step1() {
-  say "1. Start PostgreSQL 16 with WAL archiving"
+  say "1. Start PostgreSQL with WAL archiving"
   run "initdb -D $LAB/pgdata --data-checksums >/dev/null"
   run "cat >> $LAB/pgdata/postgresql.conf <<'CONF'
 listen_addresses = ''
@@ -62,7 +61,7 @@ step5() {
   run "psql -q -d shop -f $QS/new-orders.sql"
   # Each round writes some WAL, then closes the segment so it gets archived.
   run "for i in 1 2 3; do psql -q -d shop -c \"update products set price_cents = price_cents + 1 where id <= 50\"; psql -qAt -c 'select pg_switch_wal()' >/dev/null; done"
-  run "sleep 2; ls $ARCHIVE | cut -c1-24 | uniq"
+  run "sleep 2; ls $LAB/repo/archive/shop/*/0000000100000000 | cut -c1-24 | uniq"
 }
 
 step6() {
@@ -89,7 +88,7 @@ step9() {
   say "9a. Break it: lose one archived WAL segment"
   key
   run "rm -rf $LAB/repo-gap && cp -a $LAB/repo $LAB/repo-gap"
-  run "SEG=\$(ls $LAB/repo-gap/archive/shop/16-1/0000000100000000 | grep -v backup | sort | tail -2 | head -1); echo \"deleting \$SEG\"; rm $LAB/repo-gap/archive/shop/16-1/0000000100000000/\$SEG"
+  run "SEG=\$(ls $LAB/repo-gap/archive/shop/*/0000000100000000 | grep -v backup | sort | tail -2 | head -1); echo \"deleting \$SEG\"; rm $LAB/repo-gap/archive/shop/*/0000000100000000/\$SEG"
   show "restoric assess pgbackrest --repo $LAB/repo-gap --stanza shop --config /etc/pgbackrest/pgbackrest.conf --drill $LAB/drill.json"
   say "9b. Break it: flip one byte inside a backed-up table file"
   run "rm -rf $LAB/repo-rot && cp -a $LAB/repo $LAB/repo-rot"

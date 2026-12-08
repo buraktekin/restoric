@@ -10,7 +10,7 @@ OUT=${1:?output dir}; mkdir -p "$OUT"
 LAB=${LAB:-/lab}
 CONF=/etc/pgbackrest/pgbackrest.conf
 RESTORIC_DRILL_KEY=$(cat "$LAB/drill.key"); export RESTORIC_DRILL_KEY
-ARCH=archive/shop/16-1/0000000100000000
+ARCH=$(cd "$LAB/repo" && echo archive/shop/*/0000000100000000)
 
 shot() { # name, then commands (each run in a pseudo-terminal so colours are on)
   local name=$1; shift
