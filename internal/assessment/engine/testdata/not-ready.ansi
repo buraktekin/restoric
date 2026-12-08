@@ -1,0 +1,43 @@
+[1m[36m▌RESTORIC[0m [2mgolden · ruleset 2026.12-v0.0.2 · as of 2026-11-07 12:00:00Z[0m
+
+  [2mtarget[0m     physical demo/F1 → 
+  [2mbase hash[0m  sha256:aaaa
+
+  [1m[31mNOT_READY[0m  [31m███████████████████████████░░░[0m [1m90.0%[0m  [2mlevel 3/5 · Integrity verified · need 99%[0m
+
+  [36m✓ L1 Present[0m [2m(up to 50.0%)[0m
+    [32mPASS[0m [1mF01 [0m full backup F1 present in backup.info
+              [2mguards against: base backup missing or flagged as failed[0m
+    [32mPASS[0m [1mP01 [0m manifest present and consistent with backup.info (LSN range, WAL range, system id)
+              [2mguards against: backup manifest missing or inconsistent[0m
+  [36m✓ L2 Structurally sound[0m [2m(up to 80.0%)[0m
+    [32mPASS[0m [1mP03 [0m all 1 WAL segments 000000010000000000000003..000000010000000000000003 needed for consistency are archived
+              [2mguards against: WAL needed for backup consistency missing[0m
+    [32mPASS[0m [1mP04 [0m WAL contiguous from 000000010000000000000003 to latest archived 000000010000000000000005 (3 segments)
+              [2mguards against: WAL gap between backup end and restore target[0m
+    [32mPASS[0m [1mP05 [0m single timeline 1, no switch to follow
+              [2mguards against: timeline history missing or unassessed[0m
+    [32mPASS[0m [1mP07 [0m system id 42 matches in all 1 inspected WAL headers
+              [2mguards against: WAL belongs to a different cluster[0m
+    [32mPASS[0m [1mF03 [0m retained (retention-full=2); expires after 2 more full backup(s)
+              [2mguards against: retention policy unknown or will remove the backup[0m
+  [36m✓ L3 Integrity verified[0m [2m(up to 90.0%)[0m
+    [32mPASS[0m [1mP02 [0m all 10 repository files match their manifest checksums
+              [2mguards against: backup files missing or corrupted in repository[0m
+    [32mPASS[0m [1mP08 [0m 1 archived WAL segments match their SHA1 checksums
+              [2mguards against: archived WAL corrupted[0m
+    [32mPASS[0m [1mF02 [0m repository is not encrypted
+              [2mguards against: encryption key unavailable to restore[0m
+    [32mPASS[0m [1mF04 [0m PostgreSQL 16.4 available at /bin
+              [2mguards against: matching PostgreSQL binaries unavailable[0m
+  [2m· L4 Restore proven[0m [2m(up to 97.0%)[0m
+    [33m ?? [0m [1mF05a[0m no drill evidence supplied
+              [2mguards against: restore never proven for this recovery point[0m
+  [2m· L5 Data verified[0m [2m(up to 99.5%)[0m
+    [33m ?? [0m [1mF05b[0m no drill evidence supplied
+              [2mguards against: restored data never validated[0m
+
+  [1m[35m▶ next steps[0m
+    [33mF05a+F05b[0m Run a restore drill of this exact base artifact (see scripts/drill-pgbackrest.sh) and pass its signed record with --drill.
+
+  [2mConfidence ceilings are policy (ADR-0002), not measured probabilities.[0m

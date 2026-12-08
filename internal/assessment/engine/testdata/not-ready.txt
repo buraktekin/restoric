@@ -1,0 +1,43 @@
+▌RESTORIC golden · ruleset 2026.12-v0.0.2 · as of 2026-11-07 12:00:00Z
+
+  target     physical demo/F1 → 
+  base hash  sha256:aaaa
+
+  NOT_READY  ███████████████████████████░░░ 90.0%  level 3/5 · Integrity verified · need 99%
+
+  ✓ L1 Present (up to 50.0%)
+    PASS F01  full backup F1 present in backup.info
+              guards against: base backup missing or flagged as failed
+    PASS P01  manifest present and consistent with backup.info (LSN range, WAL range, system id)
+              guards against: backup manifest missing or inconsistent
+  ✓ L2 Structurally sound (up to 80.0%)
+    PASS P03  all 1 WAL segments 000000010000000000000003..000000010000000000000003 needed for consistency are archived
+              guards against: WAL needed for backup consistency missing
+    PASS P04  WAL contiguous from 000000010000000000000003 to latest archived 000000010000000000000005 (3 segments)
+              guards against: WAL gap between backup end and restore target
+    PASS P05  single timeline 1, no switch to follow
+              guards against: timeline history missing or unassessed
+    PASS P07  system id 42 matches in all 1 inspected WAL headers
+              guards against: WAL belongs to a different cluster
+    PASS F03  retained (retention-full=2); expires after 2 more full backup(s)
+              guards against: retention policy unknown or will remove the backup
+  ✓ L3 Integrity verified (up to 90.0%)
+    PASS P02  all 10 repository files match their manifest checksums
+              guards against: backup files missing or corrupted in repository
+    PASS P08  1 archived WAL segments match their SHA1 checksums
+              guards against: archived WAL corrupted
+    PASS F02  repository is not encrypted
+              guards against: encryption key unavailable to restore
+    PASS F04  PostgreSQL 16.4 available at /bin
+              guards against: matching PostgreSQL binaries unavailable
+  · L4 Restore proven (up to 97.0%)
+     ??  F05a no drill evidence supplied
+              guards against: restore never proven for this recovery point
+  · L5 Data verified (up to 99.5%)
+     ??  F05b no drill evidence supplied
+              guards against: restored data never validated
+
+  ▶ next steps
+    F05a+F05b Run a restore drill of this exact base artifact (see scripts/drill-pgbackrest.sh) and pass its signed record with --drill.
+
+  Confidence ceilings are policy (ADR-0002), not measured probabilities.

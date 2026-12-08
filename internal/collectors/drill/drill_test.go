@@ -61,3 +61,42 @@ func TestLoad(t *testing.T) {
 		t.Fatalf("load: %v %+v", err, d)
 	}
 }
+
+func TestSignatureCoversEveryField(t *testing.T) {
+	base, _ := Sign(record(), key)
+	mutations := map[string]func(*evidence.DrillRecord){
+		"base_hash":   func(r *evidence.DrillRecord) { r.BaseHash = "sha256:bb" },
+		"finished_at": func(r *evidence.DrillRecord) { r.FinishedAt = r.FinishedAt.Add(time.Second) },
+		"consistency": func(r *evidence.DrillRecord) { r.ReachedConsistency = false },
+		"connections": func(r *evidence.DrillRecord) { r.AcceptedConnections = true },
+		"validations": func(r *evidence.DrillRecord) {
+			r.Validations = append(r.Validations, evidence.DrillValidation{Check: "amcheck", Result: "pass"})
+		},
+		"runner":     func(r *evidence.DrillRecord) { r.Runner.Name = "x" },
+		"pg_version": func(r *evidence.DrillRecord) { r.PGVersion = "17" },
+		"target":     func(r *evidence.DrillRecord) { r.Target = "t" },
+		"family":     func(r *evidence.DrillRecord) { r.Family = "logical" },
+	}
+	for name, mut := range mutations {
+		r := base
+		mut(&r)
+		if ok, _ := Verify(r, key); ok {
+			t.Errorf("changing %s kept the signature valid", name)
+		}
+	}
+	if ok, why := Verify(base, nil); ok || why == "" {
+		t.Fatal("verification without a key must fail with a reason")
+	}
+}
+
+func FuzzParse(f *testing.F) {
+	f.Add([]byte(`{"schema":"restoric.drill/v1","base_hash":"sha256:aa"}`))
+	f.Add([]byte(`{"schema":"restoric.drill/v1","extra":true}`))
+	f.Add([]byte(`[]`))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		r, err := Parse(b)
+		if err == nil && r.Schema != SchemaV1 {
+			t.Fatalf("accepted schema %q", r.Schema)
+		}
+	})
+}

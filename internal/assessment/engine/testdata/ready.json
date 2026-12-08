@@ -1,0 +1,178 @@
+{
+  "schema": "restoric.assessment/v1",
+  "restoric_version": "golden",
+  "ruleset_version": "2026.12-v0.0.2",
+  "as_of": "2026-11-07T12:00:00Z",
+  "recovery_point": {
+    "family": "physical",
+    "id": "demo/F1",
+    "target": "",
+    "base_hash": "sha256:aaaa",
+    "components": null
+  },
+  "assurance_level": 5,
+  "level_name": "Data verified",
+  "confidence": 0.995,
+  "threshold": 0.99,
+  "verdict": "READY",
+  "findings": [
+    {
+      "rule_id": "F01",
+      "rule_version": 1,
+      "failure_mode": "Base backup missing or flagged as failed",
+      "level": 1,
+      "result": "pass",
+      "explanation": "full backup F1 present in backup.info",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d"
+      ]
+    },
+    {
+      "rule_id": "P01",
+      "rule_version": 1,
+      "failure_mode": "Backup manifest missing or inconsistent",
+      "level": 1,
+      "result": "pass",
+      "explanation": "manifest present and consistent with backup.info (LSN range, WAL range, system id)",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d"
+      ]
+    },
+    {
+      "rule_id": "P03",
+      "rule_version": 1,
+      "failure_mode": "WAL needed for backup consistency missing",
+      "level": 2,
+      "result": "pass",
+      "explanation": "all 1 WAL segments 000000010000000000000003..000000010000000000000003 needed for consistency are archived",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d",
+        "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8"
+      ]
+    },
+    {
+      "rule_id": "P04",
+      "rule_version": 1,
+      "failure_mode": "WAL gap between backup end and restore target",
+      "level": 2,
+      "result": "pass",
+      "explanation": "WAL contiguous from 000000010000000000000003 to latest archived 000000010000000000000005 (3 segments)",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d",
+        "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8"
+      ]
+    },
+    {
+      "rule_id": "P05",
+      "rule_version": 1,
+      "failure_mode": "Timeline history missing or unassessed",
+      "level": 2,
+      "result": "pass",
+      "explanation": "single timeline 1, no switch to follow",
+      "evidence_ids": [
+        "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8"
+      ]
+    },
+    {
+      "rule_id": "P07",
+      "rule_version": 2,
+      "failure_mode": "WAL belongs to a different cluster",
+      "level": 2,
+      "result": "pass",
+      "explanation": "system id 42 matches in all 1 inspected WAL headers",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d",
+        "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8"
+      ]
+    },
+    {
+      "rule_id": "F03",
+      "rule_version": 1,
+      "failure_mode": "Retention policy unknown or will remove the backup",
+      "level": 2,
+      "result": "pass",
+      "explanation": "retained (retention-full=2); expires after 2 more full backup(s)",
+      "evidence_ids": [
+        "sha256:0e8d8e593052fc3261cfe67319ceb05e08450bdea72d3375c07790df2ddd6197",
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d",
+        "sha256:dc815c152bc00a655b83e41880329fd671881e1c6936d406a32e22ea3618ae9a"
+      ]
+    },
+    {
+      "rule_id": "P02",
+      "rule_version": 1,
+      "failure_mode": "Backup files missing or corrupted in repository",
+      "level": 3,
+      "result": "pass",
+      "explanation": "all 10 repository files match their manifest checksums",
+      "evidence_ids": [
+        "sha256:e964f9373a65734a1dab9bc3b0ffd18bc81f9bd3f64b43c7c9888dba3d2b7bb4"
+      ]
+    },
+    {
+      "rule_id": "P08",
+      "rule_version": 2,
+      "failure_mode": "Archived WAL corrupted",
+      "level": 3,
+      "result": "pass",
+      "explanation": "1 archived WAL segments match their SHA1 checksums",
+      "evidence_ids": [
+        "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8"
+      ]
+    },
+    {
+      "rule_id": "F02",
+      "rule_version": 1,
+      "failure_mode": "Encryption key unavailable to restore",
+      "level": 3,
+      "result": "pass",
+      "explanation": "repository is not encrypted",
+      "evidence_ids": [
+        "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d"
+      ]
+    },
+    {
+      "rule_id": "F04",
+      "rule_version": 1,
+      "failure_mode": "Matching PostgreSQL binaries unavailable",
+      "level": 3,
+      "result": "pass",
+      "explanation": "PostgreSQL 16.4 available at /bin",
+      "evidence_ids": [
+        "sha256:38631c34941e6ca43ef964f758fdacf025fa951fefa22f889de4142f7669f354"
+      ]
+    },
+    {
+      "rule_id": "F05a",
+      "rule_version": 1,
+      "failure_mode": "Restore never proven for this recovery point",
+      "level": 4,
+      "result": "pass",
+      "explanation": "signed drill by  at 2026-11-07T11:00Z restored to a running server (target )",
+      "evidence_ids": [
+        "sha256:7f8295ffac556ab29441dbda7b7649c0789ae65b3e339175e98eb39cf96d7a89"
+      ]
+    },
+    {
+      "rule_id": "F05b",
+      "rule_version": 1,
+      "failure_mode": "Restored data never validated",
+      "level": 5,
+      "result": "pass",
+      "explanation": "all 2 post-restore checks passed (amcheck, full_read)",
+      "evidence_ids": [
+        "sha256:7f8295ffac556ab29441dbda7b7649c0789ae65b3e339175e98eb39cf96d7a89"
+      ]
+    }
+  ],
+  "gaps": null,
+  "evidence_ids": [
+    "sha256:0e8d8e593052fc3261cfe67319ceb05e08450bdea72d3375c07790df2ddd6197",
+    "sha256:38631c34941e6ca43ef964f758fdacf025fa951fefa22f889de4142f7669f354",
+    "sha256:5405de28e9c43e32cb9b145c62c679f11e6ab35fb91bf4eeca3242bbc9282c1d",
+    "sha256:7f8295ffac556ab29441dbda7b7649c0789ae65b3e339175e98eb39cf96d7a89",
+    "sha256:9e55b82977599a3ba2c2f10243c1c0547c60677ae44c52577fcc05f17b6deba8",
+    "sha256:dc815c152bc00a655b83e41880329fd671881e1c6936d406a32e22ea3618ae9a",
+    "sha256:e964f9373a65734a1dab9bc3b0ffd18bc81f9bd3f64b43c7c9888dba3d2b7bb4"
+  ]
+}
