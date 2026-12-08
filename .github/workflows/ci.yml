@@ -101,6 +101,7 @@ jobs:
           clean() { sed 's/\x1b\[[0-9;]*m//g' lab.log; }
           check() { clean | grep -qE "$1" || { echo "::error::walkthrough step $2: expected /$1/"; exit 1; }; }
           check 'NOT_READY .* 90\.0%'  "6 (no drill yet)"
+          [[ $(clean | grep -cE 'NOT_READY .* 90\.0%') -ge 2 ]] || { echo "::error::walkthrough step 11: good snapshot set should be at 90%"; exit 1; }
           check '  READY .* 99\.5%'     "8 and 10 (drills accepted)"
           check 'FAIL P04 '             "9a (WAL gap)"
           check 'FAIL P02 '             "9b (corrupted file)"

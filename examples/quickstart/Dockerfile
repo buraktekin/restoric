@@ -43,7 +43,9 @@ COPY examples/quickstart/lab.sh /usr/local/bin/lab.sh
 COPY examples/quickstart/ /lab/quickstart/
 COPY examples/quickstart/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
 
-RUN mkdir -p /lab/repo /lab/log /lab/lock \
+# The example snapshot manifests describe a cluster of this image's major.
+RUN sed -i "s/\"pg_version\": \"16\"/\"pg_version\": \"${PG_MAJOR}\"/" /lab/quickstart/snapshots/*.json \
+ && mkdir -p /lab/repo /lab/log /lab/lock \
  && chown -R postgres:postgres /lab /etc/pgbackrest \
  && chmod 755 /usr/local/bin/*
 
