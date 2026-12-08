@@ -8,6 +8,7 @@
 # Usage: drill-pgbackrest.sh STANZA [SET] > drill.json
 # Env:   RESTORIC_DRILL_KEY (required)  PG_BIN  REPO_PATH  SANDBOX  DRILL_PORT
 #        RESTORIC (path to restoric)    CHECKS_SQL (file: one query per line, each must return t)
+#        CHECKS_DB (database CHECKS_SQL runs in, default postgres)
 set -euo pipefail
 
 STANZA=${1:?stanza required}
@@ -79,7 +80,7 @@ if $REACHED; then
     i=0
     while IFS= read -r q; do
       [[ -z "$q" ]] && continue; i=$((i+1))
-      got=$("${PSQL[@]}" -d postgres -c "$q" </dev/null 2>&1 | head -c 120 | tr -d '\n' | tr '"' "'") || true
+      got=$("${PSQL[@]}" -d "${CHECKS_DB:-postgres}" -c "$q" </dev/null 2>&1 | head -c 120 | tr -d '\n' | tr '"' "'") || true
       if [[ "$got" == "t" ]]; then add_check "custom_$i" pass "${q:0:120}"
       else add_check "custom_$i" fail "${q:0:80} returned: $got"; fi
     done < "$CHECKS_SQL"
