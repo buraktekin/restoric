@@ -5,12 +5,15 @@
 #
 # Requirements: Linux, root, PostgreSQL server binaries, pgbackrest, gzip,
 # zstd, and Go (unless RESTORIC_BIN points to a built restoric).
-# Usage: sudo scripts/e2e-lab.sh     (LAB=/tmp/restoric-lab by default)
+# Usage: sudo scripts/e2e-lab.sh     (E2E_LAB=/tmp/restoric-lab by default)
 # In the lab image:  docker run --rm --user root -v "$PWD:/src" restoric-lab:18 \
 #                      env RESTORIC_BIN=/usr/local/bin/restoric /src/scripts/e2e-lab.sh
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-LAB=${LAB:-/tmp/restoric-lab}
+# Own variable name: the lab image sets LAB=/lab for the walkthrough, and this
+# script deletes its directory on start.
+LAB=${E2E_LAB:-/tmp/restoric-lab}
+cd /
 PG_BIN=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}
 PORT=${LAB_PORT:-5499}
 R="$LAB/restoric"
