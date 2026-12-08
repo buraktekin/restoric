@@ -15,10 +15,10 @@ func physical() []Rule {
 		{ID: "P03", Version: 1, Level: 2, FailureMode: "WAL needed for backup consistency missing", Eval: pP03},
 		{ID: "P04", Version: 1, Level: 2, FailureMode: "WAL gap between backup end and restore target", Eval: pP04},
 		{ID: "P05", Version: 1, Level: 2, FailureMode: "Timeline history missing or unassessed", Eval: pP05},
-		{ID: "P07", Version: 1, Level: 2, FailureMode: "WAL belongs to a different cluster", Eval: pP07},
+		{ID: "P07", Version: 2, Level: 2, FailureMode: "WAL belongs to a different cluster", Eval: pP07},
 		{ID: "F03", Version: 1, Level: 2, FailureMode: "Retention policy unknown or will remove the backup", Eval: pF03},
 		{ID: "P02", Version: 1, Level: 3, FailureMode: "Backup files missing or corrupted in repository", Eval: pP02},
-		{ID: "P08", Version: 1, Level: 3, FailureMode: "Archived WAL corrupted", Eval: pP08},
+		{ID: "P08", Version: 2, Level: 3, FailureMode: "Archived WAL corrupted", Eval: pP08},
 		{ID: "F02", Version: 1, Level: 3, FailureMode: "Encryption key unavailable to restore", Eval: pF02},
 		{ID: "F04", Version: 1, Level: 3, FailureMode: "Matching PostgreSQL binaries unavailable", Eval: pF04},
 	}
@@ -153,10 +153,23 @@ func pP07(c Ctx) Outcome {
 	if !ok1 || !ok2 || len(w.Checks) == 0 {
 		return unknown("no WAL headers were read", "Run without --skip-wal-verify.")
 	}
+	read := 0
 	for _, ch := range w.Checks {
-		if ch.Problem == "" && ch.SystemID != b.SystemID {
+		// SystemID is set whenever the page header was read, even if the
+		// segment later failed its checksum (P08 reports that).
+		if ch.SystemID == 0 {
+			continue
+		}
+		read++
+		if ch.SystemID != b.SystemID {
 			return fail(fmt.Sprintf("segment %s has system id %d, backup has %d", ch.Name, ch.SystemID, b.SystemID), "The archive mixes clusters; isolate stanzas.", bid, wid)
 		}
+	}
+	if read == 0 {
+		return unknown("no WAL header could be read (unsupported compression?)", "Use gz, bz2 or no compression for the archive, or verify with `pgbackrest verify`.", bid, wid)
+	}
+	if read < len(w.Checks) {
+		return unknown(fmt.Sprintf("system id matches in %d readable WAL headers, but %d could not be read", read, len(w.Checks)-read), "Use gz, bz2 or no compression, or verify with `pgbackrest verify`.", bid, wid)
 	}
 	return pass(fmt.Sprintf("system id %d matches in all %d inspected WAL headers", b.SystemID, len(w.Checks)), bid, wid)
 }
@@ -211,12 +224,30 @@ func pP08(c Ctx) Outcome {
 	if !ok || len(w.Checks) == 0 {
 		return unknown("archived WAL was not checksum-verified", "Run without --skip-wal-verify.")
 	}
+	unverifiable := 0
 	for _, ch := range w.Checks {
+		if ch.Unverifiable != "" {
+			unverifiable++
+			continue
+		}
 		if ch.Problem != "" || !ch.SHA1OK {
 			return fail(fmt.Sprintf("WAL segment %s failed verification: %s", ch.Name, ch.Problem), "Recovery will stop at this segment.", wid)
 		}
 	}
+	if unverifiable > 0 {
+		return unknown(fmt.Sprintf("%d of %d WAL segments could not be checksummed (%s)", unverifiable, len(w.Checks), firstUnverifiable(w)),
+			"Use gz, bz2 or no compression for the archive, or verify with `pgbackrest verify`.", wid)
+	}
 	return pass(fmt.Sprintf("%d archived WAL segments match their SHA1 checksums", len(w.Checks)), wid)
+}
+
+func firstUnverifiable(w evidence.PgbrWAL) string {
+	for _, ch := range w.Checks {
+		if ch.Unverifiable != "" {
+			return ch.Unverifiable
+		}
+	}
+	return ""
 }
 
 func pF02(c Ctx) Outcome {

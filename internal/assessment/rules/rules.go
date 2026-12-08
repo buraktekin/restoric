@@ -10,7 +10,7 @@ import (
 )
 
 // Version identifies the ruleset; it is printed in every report.
-const Version = "2026.11-v0.0.1"
+const Version = "2026.12-v0.0.2"
 
 // Policy holds tunable inputs that are not evidence.
 type Policy struct {
