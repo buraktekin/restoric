@@ -88,16 +88,22 @@ func Text(w io.Writer, a domain.Assessment, o Options) error {
 		fmt.Fprintf(&b, "    %s%s%s %s%-4s%s %s\n", mc, mark, p.reset, p.bold, f.RuleID, p.reset, f.Explanation)
 		fmt.Fprintf(&b, "              %sguards against: %s%s\n", p.dim, lower(f.FailureMode), p.reset)
 	}
-	var remedies []domain.Finding
+	// One line per distinct remedy, listing every rule it resolves.
+	var order []string
+	rulesFor := map[string][]string{}
 	for _, g := range a.Gaps {
-		if g.Remedy != "" {
-			remedies = append(remedies, g)
+		if g.Remedy == "" {
+			continue
 		}
+		if _, ok := rulesFor[g.Remedy]; !ok {
+			order = append(order, g.Remedy)
+		}
+		rulesFor[g.Remedy] = append(rulesFor[g.Remedy], g.RuleID)
 	}
-	if len(remedies) > 0 {
+	if len(order) > 0 {
 		fmt.Fprintf(&b, "\n  %s%s▶ next steps%s\n", p.bold, p.magenta, p.reset)
-		for _, g := range remedies {
-			fmt.Fprintf(&b, "    %s%s%s %s\n", p.yellow, g.RuleID, p.reset, g.Remedy)
+		for _, r := range order {
+			fmt.Fprintf(&b, "    %s%s%s %s\n", p.yellow, strings.Join(rulesFor[r], "+"), p.reset, r)
 		}
 	}
 	fmt.Fprintf(&b, "\n  %sConfidence ceilings are policy (ADR-0002), not measured probabilities.%s\n", p.dim, p.reset)
@@ -105,8 +111,9 @@ func Text(w io.Writer, a domain.Assessment, o Options) error {
 	return err
 }
 
+// lower lower-cases the first letter unless the word is an acronym (WAL).
 func lower(s string) string {
-	if s == "" {
+	if len(s) < 2 || (s[1] >= 'A' && s[1] <= 'Z') {
 		return s
 	}
 	return strings.ToLower(s[:1]) + s[1:]

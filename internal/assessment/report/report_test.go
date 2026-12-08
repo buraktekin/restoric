@@ -49,6 +49,26 @@ func TestTextColor(t *testing.T) {
 	}
 }
 
+func TestLowerKeepsAcronyms(t *testing.T) {
+	for in, want := range map[string]string{"WAL gap": "WAL gap", "Backup missing": "backup missing", "": ""} {
+		if got := lower(in); got != want {
+			t.Errorf("lower(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestRemediesDeduplicated(t *testing.T) {
+	a := sample()
+	a.Gaps = []domain.Finding{{RuleID: "F05a", Remedy: "run a drill"}, {RuleID: "F05b", Remedy: "run a drill"}}
+	var b bytes.Buffer
+	if err := Text(&b, a, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(b.String(), "run a drill"); n != 1 || !strings.Contains(b.String(), "F05a+F05b") {
+		t.Fatalf("remedy printed %d times:\n%s", n, b.String())
+	}
+}
+
 func TestBar(t *testing.T) {
 	if got := bar(0.9); strings.Count(got, "█") != 27 || strings.Count(got, "░") != 3 {
 		t.Fatalf("bar(0.9) = %s", got)
