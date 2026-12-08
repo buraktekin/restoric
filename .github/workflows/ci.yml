@@ -5,15 +5,22 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # Nightly, to catch breakage from new PostgreSQL or pgBackRest releases.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     name: Go checks
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -33,8 +40,8 @@ jobs:
       - name: Vet
         run: make vet
 
-      - name: Test with coverage
-        run: make coverage
+      - name: Unit, golden and CLI tests with race detector and coverage gate
+        run: make coverage-check
 
       - name: Lint
         uses: golangci/golangci-lint-action@v8
@@ -42,47 +49,78 @@ jobs:
           version: v2.8.0
           args: --timeout=5m
 
-  e2e:
-    name: End-to-end lab (PostgreSQL 16 + pgBackRest)
-    runs-on: ubuntu-24.04
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pkg: internal/wal, target: FuzzParseSegment }
+          - { pkg: internal/wal, target: FuzzParseLSN }
+          - { pkg: internal/collectors/drill, target: FuzzParse }
+          - { pkg: internal/collectors/snapshot, target: FuzzManifest }
+          - { pkg: internal/collectors/pgbackrest, target: FuzzParseINI }
+          - { pkg: internal/collectors/pgdump, target: FuzzPlainDumpParsing }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          cache: true
+      - name: Fuzz for 45 seconds
+        run: go test ./${{ matrix.pkg }} -run='^$' -fuzz='^${{ matrix.target }}$' -fuzztime=45s
+      - name: Keep failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.target }}
+          path: ${{ matrix.pkg }}/testdata/fuzz
 
-      - name: Install PostgreSQL and pgBackRest
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-16 pgbackrest
-          sudo systemctl stop postgresql || true
-
-      - name: Run lab
-        run: sudo env "PATH=$PATH" GOFLAGS=-buildvcs=false scripts/e2e-lab.sh
-
-  walkthrough:
-    name: Walkthrough (Docker lab, docs/walkthrough.md)
+  postgres:
+    name: PostgreSQL ${{ matrix.pg }} (walkthrough + e2e lab)
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ["14", "15", "16", "17", "18", "19"]
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Build lab image
-        run: docker build -t restoric-lab -f examples/quickstart/Dockerfile .
+      - name: Build lab image for PostgreSQL ${{ matrix.pg }}
+        run: docker build --build-arg PG_MAJOR=${{ matrix.pg }} -t restoric-lab:${{ matrix.pg }} -f examples/quickstart/Dockerfile .
 
-      - name: Run every walkthrough step
+      - name: Versions under test
+        run: docker run --rm restoric-lab:${{ matrix.pg }} bash -c 'postgres --version; pgbackrest version; restoric version'
+
+      - name: Walkthrough (docs/walkthrough.md, every step)
         run: |
-          docker run --rm --hostname restoric-lab restoric-lab lab.sh all | tee lab.log
+          set -o pipefail
+          docker run --rm --hostname restoric-lab restoric-lab:${{ matrix.pg }} lab.sh all | tee lab.log
           clean() { sed 's/\x1b\[[0-9;]*m//g' lab.log; }
-          # Expected outcomes, in order of the guide.
-          clean | grep -q 'NOT_READY .* 90.0%'   # step 6: no drill yet
-          clean | grep -q 'READY .* 99.5%'       # step 8 and 10: drills accepted
-          clean | grep -q 'FAIL P04'             # step 9a: WAL gap caught
-          clean | grep -q 'FAIL P02'             # step 9b: corrupted file caught
-          clean | grep -q 'FAIL L05'             # step 10: truncated dump caught
-          clean | grep -q 'FAIL S02'             # step 11: split snapshot caught
-          clean | grep -q 'FAIL S01'             # step 11: missing WAL volume caught
-          clean | grep -q 'exit code: 0'         # step 12: READY exits 0
+          check() { clean | grep -qE "$1" || { echo "::error::walkthrough step $2: expected /$1/"; exit 1; }; }
+          check 'NOT_READY .* 90\.0%'  "6 (no drill yet)"
+          check '  READY .* 99\.5%'     "8 and 10 (drills accepted)"
+          check 'FAIL P04 '             "9a (WAL gap)"
+          check 'FAIL P02 '             "9b (corrupted file)"
+          check 'FAIL L05 '             "10 (truncated dump)"
+          check 'FAIL S02 '             "11 (split snapshot)"
+          check 'FAIL S01 '             "11 (missing WAL volume)"
+          check 'exit code: 0'          "12 (READY exits 0)"
+
+      - name: End-to-end failure-injection lab
+        run: |
+          docker run --rm --user root -v "$PWD:/src:ro" restoric-lab:${{ matrix.pg }} \
+            env RESTORIC_BIN=/usr/local/bin/restoric /src/scripts/e2e-lab.sh
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [checks, fuzz, postgres]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All required jobs passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          [[ "${{ needs.checks.result }}" == success && "${{ needs.fuzz.result }}" == success && "${{ needs.postgres.result }}" == success ]]
