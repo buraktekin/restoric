@@ -2,7 +2,7 @@
 
 In about 15 minutes you will:
 
-1. start a real PostgreSQL 16 server with WAL archiving,
+1. start a real PostgreSQL server (any major from 14 to 19) with WAL archiving,
 2. fill it with a small online-shop database,
 3. back it up with [pgBackRest](https://pgbackrest.org) (the most common
    physical backup tool for PostgreSQL),
@@ -30,6 +30,11 @@ cd restoric
 docker build -t restoric-lab -f examples/quickstart/Dockerfile .
 docker run --rm -it --hostname restoric-lab restoric-lab
 ```
+
+The image uses PostgreSQL 18 by default. To match your production version,
+add `--build-arg PG_MAJOR=14` (any of 14 to 19) to `docker build`. Every
+step below is tested on each of them in CI. The screenshots were taken on
+PostgreSQL 16, so version numbers in them may differ from yours.
 
 You are now in a shell as the `postgres` user, in `/lab`:
 
@@ -133,7 +138,7 @@ current WAL file three times so the new changes get archived:
 ```sh
 psql -q -d shop -f /lab/quickstart/new-orders.sql
 for i in 1 2 3; do psql -q -d shop -c "update products set price_cents = price_cents + 1 where id <= 50"; psql -qAt -c 'select pg_switch_wal()' >/dev/null; done
-ls /lab/repo/archive/shop/16-1/0000000100000000 | cut -c1-24 | uniq
+ls /lab/repo/archive/shop/*/0000000100000000 | cut -c1-24 | uniq
 ```
 
 ```
@@ -161,7 +166,8 @@ How to read it:
 - **Levels L1 to L3 are all green.** Restoric read `backup.info` and the
   manifest, checked that WAL is continuous from the backup to the newest
   segment, verified the checksum of all ~1,300 backed-up files and every
-  archived WAL segment, and found PostgreSQL 16 binaries for a restore.
+  archived WAL segment, and found PostgreSQL binaries of the same major for
+  a restore.
 - **L4 and L5 are `??`, not `PASS`.** Nobody has restored this backup yet.
   Metadata can't prove a restore works (broken pages, missing extensions and
   permission problems only show up when you try), so Restoric stops at 90%.
@@ -228,8 +234,8 @@ This happens in real life: a lifecycle rule on a bucket, a full disk during
 
 ```sh
 rm -rf /lab/repo-gap && cp -a /lab/repo /lab/repo-gap
-SEG=$(ls /lab/repo-gap/archive/shop/16-1/0000000100000000 | grep -v backup | sort | tail -2 | head -1)
-rm /lab/repo-gap/archive/shop/16-1/0000000100000000/$SEG
+SEG=$(ls /lab/repo-gap/archive/shop/*/0000000100000000 | grep -v backup | sort | tail -2 | head -1)
+rm /lab/repo-gap/archive/shop/*/0000000100000000/$SEG
 restoric assess pgbackrest --repo /lab/repo-gap --stanza shop --config /etc/pgbackrest/pgbackrest.conf --drill /lab/drill.json
 ```
 
@@ -367,6 +373,7 @@ natively (this is also how CI tests it):
 
 ```sh
 sudo apt-get install -y postgresql-16 pgbackrest   # plus Go 1.25+ from https://go.dev/dl
+# Other majors: add apt.postgresql.org first, see examples/quickstart/Dockerfile
 sudo systemctl stop postgresql
 make build
 sudo install -m 755 bin/restoric scripts/drill-*.sh examples/quickstart/lab.sh /usr/local/bin/
@@ -374,7 +381,7 @@ sudo mkdir -p /lab/repo /lab/log /lab/lock /etc/pgbackrest
 sudo cp -r examples/quickstart /lab/quickstart
 sudo cp examples/quickstart/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
 sudo chown -R postgres:postgres /lab /etc/pgbackrest
-sudo -iu postgres env PATH=/usr/lib/postgresql/16/bin:$PATH PGHOST=/tmp REPO_PATH=/lab/repo bash
+sudo -iu postgres env PATH=/usr/lib/postgresql/16/bin:$PATH PGHOST=/tmp REPO_PATH=/lab/repo LAB=/lab bash
 ```
 
 Then continue from step 1. On macOS, use the Docker lab.

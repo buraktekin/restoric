@@ -11,6 +11,12 @@ import (
 // DefaultSegSize is PostgreSQL's default WAL segment size.
 const DefaultSegSize = 16 * 1024 * 1024
 
+// ValidSegSize reports whether n is a WAL segment size PostgreSQL accepts:
+// a power of two from 1 MiB to 1 GiB.
+func ValidSegSize(n uint64) bool {
+	return n >= 1<<20 && n <= 1<<30 && n&(n-1) == 0
+}
+
 // Segment identifies one WAL segment file.
 type Segment struct {
 	TLI   uint32

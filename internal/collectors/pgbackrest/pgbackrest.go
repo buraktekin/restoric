@@ -273,7 +273,6 @@ func collectWAL(o Options, ib infoBackup) (evidence.PgbrWAL, error) {
 		return w, fmt.Errorf("backup archive start: %w", err)
 	}
 	w.BackupTimeline = start.TLI
-	w.SegSize = wal.DefaultSegSize
 	var segs []segFile
 	higher := map[uint32]bool{}
 	err = filepath.WalkDir(filepath.Join(adir, w.ArchiveID), func(p string, d os.DirEntry, err error) error {
@@ -298,7 +297,9 @@ func collectWAL(o Options, ib infoBackup) (evidence.PgbrWAL, error) {
 			higher[s.TLI] = true
 			return nil
 		}
-		if s.TLI != start.TLI || s.Number(w.SegSize) < start.Number(w.SegSize) {
+		// On one timeline, segment names sort in segment order whatever the
+		// segment size, so no size is needed to filter.
+		if s.TLI != start.TLI || n[:24] < ib.ArchiveStart {
 			return nil
 		}
 		sg := segFile{name: n[:24], path: p}
@@ -312,6 +313,13 @@ func collectWAL(o Options, ib infoBackup) (evidence.PgbrWAL, error) {
 		return w, fmt.Errorf("walk archive: %w", err)
 	}
 	sort.Slice(segs, func(i, j int) bool { return segs[i].name < segs[j].name })
+	w.SegSize, w.SegSizeSource = wal.DefaultSegSize, "default"
+	for _, s := range segs {
+		if size, ok := headerSegSize(s); ok {
+			w.SegSize, w.SegSizeSource = size, "wal_header"
+			break
+		}
+	}
 	for _, s := range segs {
 		w.Present = append(w.Present, s.name)
 	}
@@ -338,7 +346,7 @@ func verifySegment(s segFile) evidence.WALSegmentCheck {
 	defer func() { _ = f.Close() }() // read-only
 	r, err := decompressor(s.ext, f)
 	if err != nil {
-		c.Problem = err.Error()
+		c.Unverifiable = err.Error()
 		return c
 	}
 	h := sha1.New()
@@ -348,13 +356,13 @@ func verifySegment(s segFile) evidence.WALSegmentCheck {
 		c.Problem = fmt.Sprintf("truncated segment (%d bytes readable)", n)
 		return c
 	}
+	if hdr, err := wal.ReadLongHeader(head); err == nil {
+		c.SystemID = hdr.SysID
+	}
 	h.Write(head)
 	if _, err := io.Copy(h, r); err != nil {
 		c.Problem = "decompression failed: " + err.Error()
 		return c
-	}
-	if hdr, err := wal.ReadLongHeader(head); err == nil {
-		c.SystemID = hdr.SysID
 	}
 	if s.sha == "" {
 		c.Problem = "no checksum in file name"
@@ -365,6 +373,28 @@ func verifySegment(s segFile) evidence.WALSegmentCheck {
 		c.Problem = "SHA1 mismatch"
 	}
 	return c
+}
+
+// headerSegSize reads xlp_seg_size from a segment's long page header.
+func headerSegSize(s segFile) (uint64, bool) {
+	f, err := os.Open(s.path)
+	if err != nil {
+		return 0, false
+	}
+	defer func() { _ = f.Close() }() // read-only
+	r, err := decompressor(s.ext, f)
+	if err != nil {
+		return 0, false
+	}
+	head := make([]byte, 40)
+	if _, err := io.ReadFull(r, head); err != nil {
+		return 0, false
+	}
+	hdr, err := wal.ReadLongHeader(head)
+	if err != nil || !wal.ValidSegSize(uint64(hdr.SegSize)) {
+		return 0, false
+	}
+	return uint64(hdr.SegSize), true
 }
 
 func readConfig(path string) evidence.PgbrConfig {

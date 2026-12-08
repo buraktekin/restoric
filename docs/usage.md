@@ -47,10 +47,10 @@ passes. Ceilings are policy, not measured probabilities.
 | P03 | 2 | physical | WAL between backup start and stop missing (backup can never be consistent) |
 | P04 | 2 | physical | WAL gap between backup stop and the latest archived segment |
 | P05 | 2 | physical | Missing timeline history; later timelines are reported as unknown |
-| P07 | 2 | physical | WAL headers carry a different system identifier |
+| P07 | 2 | physical | WAL headers carry a different system identifier (unknown when a header can't be read, e.g. lz4/zstd) |
 | F03 | 2 | physical | Retention unset or unknown (needs `--config`) |
 | P02 | 3 | physical | Repository file missing or not matching its manifest checksum |
-| P08 | 3 | physical | Archived WAL segment fails its SHA1 or decompression |
+| P08 | 3 | physical | Archived WAL segment fails its SHA1 or decompression (unknown for lz4/zstd, which Restoric can't decompress yet) |
 | F02 | 3 | physical, snapshot | Encryption key unavailable to the restore |
 | F04 | 3 | physical, snapshot | Matching PostgreSQL major unavailable on the restore host |
 | L01 | 2 | logical | Unreadable TOC (archives) or missing completion footer (plain, incl. `\restrict` pairing) |

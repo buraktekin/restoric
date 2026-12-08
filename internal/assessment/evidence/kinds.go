@@ -51,17 +51,21 @@ type PgbrFiles struct {
 }
 
 // WALSegmentCheck is the verification result for one archived segment.
+// Unverifiable is set when Restoric cannot read the segment's format (for
+// example lz4 or zstd compression); that is not evidence of corruption.
 type WALSegmentCheck struct {
-	Name     string `json:"name"`
-	SHA1OK   bool   `json:"sha1_ok"`
-	SystemID uint64 `json:"system_id"`
-	Problem  string `json:"problem,omitempty"`
+	Name         string `json:"name"`
+	SHA1OK       bool   `json:"sha1_ok"`
+	SystemID     uint64 `json:"system_id"`
+	Problem      string `json:"problem,omitempty"`
+	Unverifiable string `json:"unverifiable,omitempty"`
 }
 
 // PgbrWAL lists archived WAL relevant to a recovery point.
 type PgbrWAL struct {
 	ArchiveID       string            `json:"archive_id"`
 	SegSize         uint64            `json:"seg_size"`
+	SegSizeSource   string            `json:"seg_size_source,omitempty"` // "wal_header" or "default"
 	BackupTimeline  uint32            `json:"backup_timeline"`
 	Present         []string          `json:"present"`
 	Checks          []WALSegmentCheck `json:"checks"`
