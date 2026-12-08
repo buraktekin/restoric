@@ -62,3 +62,27 @@ jobs:
 
       - name: Run lab
         run: sudo env "PATH=$PATH" GOFLAGS=-buildvcs=false scripts/e2e-lab.sh
+
+  walkthrough:
+    name: Walkthrough (Docker lab, docs/walkthrough.md)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build lab image
+        run: docker build -t restoric-lab -f examples/quickstart/Dockerfile .
+
+      - name: Run every walkthrough step
+        run: |
+          docker run --rm --hostname restoric-lab restoric-lab lab.sh all | tee lab.log
+          clean() { sed 's/\x1b\[[0-9;]*m//g' lab.log; }
+          # Expected outcomes, in order of the guide.
+          clean | grep -q 'NOT_READY .* 90.0%'   # step 6: no drill yet
+          clean | grep -q 'READY .* 99.5%'       # step 8 and 10: drills accepted
+          clean | grep -q 'FAIL P04'             # step 9a: WAL gap caught
+          clean | grep -q 'FAIL P02'             # step 9b: corrupted file caught
+          clean | grep -q 'FAIL L05'             # step 10: truncated dump caught
+          clean | grep -q 'FAIL S02'             # step 11: split snapshot caught
+          clean | grep -q 'FAIL S01'             # step 11: missing WAL volume caught
+          clean | grep -q 'exit code: 0'         # step 12: READY exits 0

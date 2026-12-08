@@ -45,6 +45,7 @@ Common assess flags:
   --threshold F         READY threshold (default 0.99)
   --drill-max-age D     max drill age (default 168h)
   --format text|json    output format (default text)
+  --color auto|always|never  colour the text report (default auto; honours NO_COLOR)
   --save-evidence FILE  write the evidence bundle for replay/audit
   --as-of RFC3339       assessment time (default now)
 
@@ -97,6 +98,7 @@ type common struct {
 	threshold     float64
 	drillMaxAge   time.Duration
 	format        string
+	color         string
 	saveEvidence  string
 	asOf          string
 }
@@ -108,6 +110,7 @@ func (c *common) register(fs *flag.FlagSet) {
 	fs.Float64Var(&c.threshold, "threshold", 0.99, "READY threshold")
 	fs.DurationVar(&c.drillMaxAge, "drill-max-age", 7*24*time.Hour, "max drill age")
 	fs.StringVar(&c.format, "format", "text", "text or json")
+	fs.StringVar(&c.color, "color", "auto", "auto, always or never")
 	fs.StringVar(&c.saveEvidence, "save-evidence", "", "write evidence bundle")
 	fs.StringVar(&c.asOf, "as-of", "", "assessment time (RFC3339)")
 }
@@ -216,7 +219,7 @@ func assess(src string, args []string, out io.Writer) (int, error) {
 			return 2, err
 		}
 	}
-	return emit(out, engine.Assess(rp, ev, c.policy(), asOf, version.Version), c.format)
+	return emit(out, engine.Assess(rp, ev, c.policy(), asOf, version.Version), c.format, c.color)
 }
 
 // pgRestore picks pg_restore from the newest PostgreSQL on the host.
@@ -232,12 +235,19 @@ func pgRestore(e evidence.Evidence) string {
 	return p
 }
 
-func emit(out io.Writer, a domain.Assessment, format string) (int, error) {
+func emit(out io.Writer, a domain.Assessment, format, color string) (int, error) {
 	var err error
-	if format == "json" {
+	switch format {
+	case "json":
 		err = report.JSON(out, a)
-	} else {
-		err = report.Text(out, a)
+	case "text":
+		on, cerr := useColor(out, color)
+		if cerr != nil {
+			return 2, cerr
+		}
+		err = report.Text(out, a, report.Options{Color: on})
+	default:
+		return 2, fmt.Errorf("unknown --format %q (want text or json)", format)
 	}
 	if err != nil {
 		return 2, err
@@ -283,7 +293,7 @@ func replay(args []string, out io.Writer) (int, error) {
 			return 2, err
 		}
 	}
-	return emit(out, engine.Assess(b.RecoveryPoint, evidence.Set{Items: b.Items}, c.policy(), asOf, version.Version), c.format)
+	return emit(out, engine.Assess(b.RecoveryPoint, evidence.Set{Items: b.Items}, c.policy(), asOf, version.Version), c.format, c.color)
 }
 
 func drillCmd(args []string, out io.Writer) error {
@@ -327,4 +337,26 @@ func drillCmd(args []string, out io.Writer) error {
 		return err
 	}
 	return fmt.Errorf("unknown drill command %q", args[0])
+}
+
+// useColor decides whether to emit ANSI colours: "always" and "never" win;
+// "auto" colours only a terminal and respects NO_COLOR (https://no-color.org).
+func useColor(out io.Writer, mode string) (bool, error) {
+	switch mode {
+	case "always":
+		return true, nil
+	case "never":
+		return false, nil
+	case "auto", "":
+		if os.Getenv("NO_COLOR") != "" {
+			return false, nil
+		}
+		f, ok := out.(*os.File)
+		if !ok {
+			return false, nil
+		}
+		st, err := f.Stat()
+		return err == nil && st.Mode()&os.ModeCharDevice != 0, nil
+	}
+	return false, fmt.Errorf("unknown --color %q (want auto, always or never)", mode)
 }

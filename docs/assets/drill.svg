@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="995" height="499" viewBox="0 0 995 499" role="img" aria-label="restoric terminal: drill">
+<style>text{font-family:ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace;font-size:13.5px;white-space:pre}</style>
+<rect width="995" height="499" rx="10" fill="#0b0f14"/>
+<path d="M0 10a10 10 0 0 1 10-10h975a10 10 0 0 1 10 10v22H0z" fill="#151b23"/>
+<circle cx="20" cy="16" r="6" fill="#ff5f57"/><circle cx="40" cy="16" r="6" fill="#febc2e"/><circle cx="60" cy="16" r="6" fill="#28c840"/>
+<text x="498" y="21" fill="#6b7785" text-anchor="middle" font-size="12">restoric-lab — drill</text>
+<text x="20.0" y="52.0" fill="#5af78e" font-weight="700" textLength="170.1" lengthAdjust="spacingAndGlyphs">postgres@restoric-lab</text>
+<text x="190.1" y="52.0" fill="#57c7ff" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">:/lab</text>
+<text x="230.6" y="52.0" fill="#f0f6fc" font-weight="700" textLength="16.2" lengthAdjust="spacingAndGlyphs">$ </text>
+<text x="246.8" y="52.0" fill="#f0f6fc" textLength="639.9" lengthAdjust="spacingAndGlyphs">CHECKS_SQL=/lab/quickstart/checks.sql CHECKS_DB=shop drill-pgbackrest.sh shop &gt;</text>
+<text x="52.4" y="72.2" fill="#f0f6fc" textLength="121.5" lengthAdjust="spacingAndGlyphs">/lab/drill.json</text>
+<text x="20.0" y="92.5" fill="#c9d1d9" textLength="567.0" lengthAdjust="spacingAndGlyphs">drill: restoring shop/20261208-210947F into /tmp/restoric-drill.L4tm7f</text>
+<text x="20.0" y="112.8" fill="#c9d1d9" textLength="291.6" lengthAdjust="spacingAndGlyphs">waiting for server to start.... done</text>
+<text x="20.0" y="133.0" fill="#c9d1d9" textLength="113.4" lengthAdjust="spacingAndGlyphs">server started</text>
+<text x="20.0" y="153.2" fill="#c9d1d9" textLength="234.9" lengthAdjust="spacingAndGlyphs">drill: done: consistency=true</text>
+<text x="20.0" y="173.5" fill="#5af78e" font-weight="700" textLength="170.1" lengthAdjust="spacingAndGlyphs">postgres@restoric-lab</text>
+<text x="190.1" y="173.5" fill="#57c7ff" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">:/lab</text>
+<text x="230.6" y="173.5" fill="#f0f6fc" font-weight="700" textLength="16.2" lengthAdjust="spacingAndGlyphs">$ </text>
+<text x="246.8" y="173.5" fill="#f0f6fc" textLength="340.2" lengthAdjust="spacingAndGlyphs">restoric drill verify --in /lab/drill.json</text>
+<text x="20.0" y="193.8" fill="#c9d1d9" textLength="226.8" lengthAdjust="spacingAndGlyphs">drill record signature valid</text>
+<text x="20.0" y="214.0" fill="#5af78e" font-weight="700" textLength="170.1" lengthAdjust="spacingAndGlyphs">postgres@restoric-lab</text>
+<text x="190.1" y="214.0" fill="#57c7ff" font-weight="700" textLength="40.5" lengthAdjust="spacingAndGlyphs">:/lab</text>
+<text x="230.6" y="214.0" fill="#f0f6fc" font-weight="700" textLength="16.2" lengthAdjust="spacingAndGlyphs">$ </text>
+<text x="246.8" y="214.0" fill="#f0f6fc" textLength="502.2" lengthAdjust="spacingAndGlyphs">grep -E &#x27;&quot;(reached_consistency|check|detail)&quot;&#x27; /lab/drill.json</text>
+<text x="20.0" y="234.2" fill="#c9d1d9" textLength="243.0" lengthAdjust="spacingAndGlyphs">  &quot;reached_consistency&quot;: true,</text>
+<text x="20.0" y="254.5" fill="#c9d1d9" textLength="202.5" lengthAdjust="spacingAndGlyphs">      &quot;check&quot;: &quot;amcheck&quot;,</text>
+<text x="20.0" y="274.8" fill="#c9d1d9" textLength="518.4" lengthAdjust="spacingAndGlyphs">      &quot;detail&quot;: &quot;502 btree indexes verified with heapallindexed&quot;</text>
+<text x="20.0" y="295.0" fill="#c9d1d9" textLength="218.7" lengthAdjust="spacingAndGlyphs">      &quot;check&quot;: &quot;full_read&quot;,</text>
+<text x="20.0" y="315.2" fill="#c9d1d9" textLength="380.7" lengthAdjust="spacingAndGlyphs">      &quot;detail&quot;: &quot;pg_dumpall read all databases&quot;</text>
+<text x="20.0" y="335.5" fill="#c9d1d9" textLength="210.6" lengthAdjust="spacingAndGlyphs">      &quot;check&quot;: &quot;custom_1&quot;,</text>
+<text x="20.0" y="355.8" fill="#c9d1d9" textLength="445.5" lengthAdjust="spacingAndGlyphs">      &quot;detail&quot;: &quot;select count(*) = 1000 from customers&quot;</text>
+<text x="20.0" y="376.0" fill="#c9d1d9" textLength="210.6" lengthAdjust="spacingAndGlyphs">      &quot;check&quot;: &quot;custom_2&quot;,</text>
+<text x="20.0" y="396.2" fill="#c9d1d9" textLength="429.3" lengthAdjust="spacingAndGlyphs">      &quot;detail&quot;: &quot;select count(*) = 20500 from orders&quot;</text>
+<text x="20.0" y="416.5" fill="#c9d1d9" textLength="210.6" lengthAdjust="spacingAndGlyphs">      &quot;check&quot;: &quot;custom_3&quot;,</text>
+<text x="20.0" y="436.8" fill="#c9d1d9" textLength="947.7" lengthAdjust="spacingAndGlyphs">      &quot;detail&quot;: &quot;select not exists (select 1 from order_items i left join orders o on o.id = i.order_id where o.id is</text>
+<text x="101.0" y="457.0" fill="#c9d1d9" textLength="48.6" lengthAdjust="spacingAndGlyphs">null)&quot;</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "schema": "restoric.snapshotset/v1",
+  "cluster": "shop",
+  "name": "nightly-split",
+  "method": "crash_consistent",
+  "pg_version": "16",
+  "expected_roles": ["data", "wal"],
+  "volumes": [
+    {"role": "data", "name": "shop-data", "id": "snap-1b01", "ready": true,
+     "created_at": "2026-12-08T02:00:00Z", "encrypted": false},
+    {"role": "wal", "name": "shop-wal", "id": "snap-1b02", "ready": true,
+     "created_at": "2026-12-08T02:00:04.250Z", "encrypted": false}
+  ]
+}

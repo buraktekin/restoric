@@ -1,0 +1,15 @@
+{
+  "schema": "restoric.snapshotset/v1",
+  "cluster": "shop",
+  "name": "nightly-2026-12-08",
+  "method": "crash_consistent",
+  "consistency_group": true,
+  "pg_version": "16",
+  "expected_roles": ["data", "wal"],
+  "volumes": [
+    {"role": "data", "name": "shop-data", "id": "snap-0a1f", "ready": true,
+     "created_at": "2026-12-08T02:00:00Z", "encrypted": true, "key_accessible": true},
+    {"role": "wal", "name": "shop-wal", "id": "snap-0a20", "ready": true,
+     "created_at": "2026-12-08T02:00:00Z", "encrypted": true, "key_accessible": true}
+  ]
+}

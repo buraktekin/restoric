@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-label="Restoric: can this PostgreSQL backup be restored with confidence?">
+<defs>
+<linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5af78e"/><stop offset="1" stop-color="#57c7ff"/></linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#ffffff" opacity="0.025"/></pattern>
+<filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="960" height="300" rx="12" fill="#0b0f14"/>
+<rect width="960" height="300" rx="12" fill="url(#scan)"/>
+<g font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14.0" fill="url(#g)" filter="url(#glow)">
+<text x="223.8" y="58.0" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">██████╗ ███████╗███████╗████████╗ ██████╗ ██████╗ ██╗ ██████╗</text>
+<text x="223.8" y="73.7" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">██╔══██╗██╔════╝██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗██║██╔════╝</text>
+<text x="223.8" y="89.4" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">██████╔╝█████╗  ███████╗   ██║   ██║   ██║██████╔╝██║██║     </text>
+<text x="223.8" y="105.0" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">██╔══██╗██╔══╝  ╚════██║   ██║   ██║   ██║██╔══██╗██║██║     </text>
+<text x="223.8" y="120.7" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">██║  ██║███████╗███████║   ██║   ╚██████╔╝██║  ██║██║╚██████╗</text>
+<text x="223.8" y="136.4" textLength="512.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">╚═╝  ╚═╝╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝ ╚═════╝</text>
+</g>
+<text x="480.0" y="190" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="19" fill="#c9d1d9">Can this PostgreSQL backup be restored <tspan fill="#5af78e">with confidence</tspan>?</text>
+<rect x="184.2" y="222" width="112.0" height="30" rx="15" fill="none" stroke="#57c7ff" stroke-opacity="0.55"/>
+<text x="240.2" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#57c7ff">pgBackRest</text>
+<rect x="306.2" y="222" width="86.8" height="30" rx="15" fill="none" stroke="#57c7ff" stroke-opacity="0.55"/>
+<text x="349.6" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#57c7ff">pg_dump</text>
+<rect x="403.0" y="222" width="103.6" height="30" rx="15" fill="none" stroke="#57c7ff" stroke-opacity="0.55"/>
+<text x="454.8" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#57c7ff">snapshots</text>
+<text x="581.0" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#6b7785">→ evidence →</text>
+<rect x="655.4" y="222" width="120.4" height="30" rx="15" fill="none" stroke="#5af78e" stroke-opacity="0.55"/>
+<text x="715.6" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#5af78e">READY 99.5%</text>
+</svg>

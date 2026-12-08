@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Text report: colours (`--color auto|always|never`, honours `NO_COLOR`), a
+  confidence bar, findings that lead with the result, deduplicated next steps.
+  The JSON report is unchanged.
+- `drill-pgbackrest.sh`: `CHECKS_DB` selects the database for custom checks.
+- Hands-on walkthrough (`docs/walkthrough.md`) with a Docker lab
+  (`examples/quickstart`) and a CI job that runs every step.
+- README rewritten with real screenshots; generators in `scripts/screenshots`.
+
 ## v0.0.1 (unreleased, private MVP)
 
 - Assessment engine with assurance levels 0 to 5 and a 99% READY gate.

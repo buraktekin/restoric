@@ -1,96 +1,232 @@
-# Restoric
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="Restoric: can this PostgreSQL backup be restored with confidence?" width="900">
+</p>
 
-Restoric is an explainable PostgreSQL Backup Restore Readiness Assessment
-Platform.
+<p align="center">
+  <a href="https://github.com/buraktekin/restoric/actions/workflows/ci.yml"><img src="https://github.com/buraktekin/restoric/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/tested%20on-PostgreSQL%2016%20%C2%B7%20pgBackRest%202.50-336791?logo=postgresql&logoColor=white" alt="Tested on PostgreSQL 16 and pgBackRest 2.50">
+  <img src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.25+">
+  <img src="https://img.shields.io/badge/status-v0.0.1%20MVP-d58cff" alt="v0.0.1 MVP">
+  <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
+</p>
 
-It evaluates PostgreSQL backups and produces deterministic, evidence-based
-assessments of their recoverability before disaster strikes.
+<p align="center">
+  <b><a href="docs/walkthrough.md">Hands-on walkthrough</a></b> ·
+  <a href="#try-it-in-5-minutes">Try it</a> ·
+  <a href="#what-it-catches">What it catches</a> ·
+  <a href="docs/usage.md">Rule reference</a> ·
+  <a href="docs/limitations.md">Limitations</a>
+</p>
 
-Restoric does not perform backups or restores.
+---
 
-Its purpose is to answer one question:
+## The problem in one paragraph
 
-> Can this backup be restored with confidence?
+Your backup job prints **success** every night. That only means files were
+written somewhere. It doesn't tell you whether a WAL file went missing last
+Tuesday, whether a byte rotted in object storage, whether the dump got cut
+off when the disk filled up, or whether the roles your tables need exist on a
+fresh server. You usually find out **during the incident**, when you need the
+restore most.
 
-## Status: v0.0.1 (private MVP)
+**Restoric answers one question before that happens:** *can this backup be
+restored, and how sure are we?* It reads your backups (never writes to them),
+checks them against explicit rules, and gives a verdict with a confidence
+level and the evidence behind every line.
 
-Supported recovery points:
+<p align="center">
+  <img src="docs/assets/assess-ready.svg" alt="restoric assess: READY at 99.5% with every check listed" width="900">
+</p>
 
-| Backup family | Source | Max level without drill | With signed drill |
-| --- | --- | --- | --- |
-| Physical | pgBackRest repository on a POSIX filesystem | 3 (90%) | 5 (99.5%) |
-| Logical | `pg_dump` custom, directory, tar or plain SQL | 3 (90%) | 5 (99.5%) |
-| Snapshot | Restoric manifest or CNPG `VolumeSnapshot` JSON | 3 (90%) | 5 (99.5%), no runner yet |
+## Honest confidence, not a green tick
 
-Confidence is earned through assurance levels (ADR-0002). Restoric never
-restores; levels 4 and 5 require a signed drill record from an external runner
-(ADR-0003). Reference runners live in `scripts/`.
+Restoric never claims more than it can prove. Confidence climbs one level at
+a time, and **a level only counts when every check at and below it passes**:
 
-## Quick start
+<p align="center">
+  <img src="docs/assets/levels.svg" alt="Assurance levels L1 to L5 with confidence ceilings 50%, 80%, 90%, 97%, 99.5%" width="900">
+</p>
+
+Reading files and metadata can get a backup to **90%** at most. Corrupt
+pages, missing extensions or permission problems only show up when you
+actually restore. So the last two levels need a **restore drill**: a separate
+job restores the backup into a sandbox, validates the data, and hands
+Restoric a signed record. Restoric itself stays strictly read-only.
+
+## What it catches
+
+Every scenario below was produced in the [lab](docs/walkthrough.md) on a
+backup that `pgbackrest info` still reported as `status: ok`.
+
+<p align="center">
+  <img src="docs/assets/wal-gap.svg" alt="One missing WAL segment drops the verdict to 50%, even with a valid drill" width="900">
+</p>
+
+| You do this | Restoric says | Rule |
+| --- | --- | --- |
+| One archived WAL file disappears | **50%** · WAL gap: recovery past it is impossible | `P04` |
+| The WAL needed to make the backup consistent is missing | **50%** · the backup can never become consistent | `P03` |
+| One byte flips inside a backed-up file | **80%** · names the corrupted file | `P02` |
+| A WAL segment's content changes | **80%** · SHA1 mismatch | `P08` |
+| `pg_dump` output gets truncated | **50–80%** · missing footer / unreadable data | `L01` `L05` |
+| The dump needs roles you didn't back up | **50%** · `OWNER TO` will fail on a new server | `L02` |
+| The dump needs an extension the restore host lacks | **80%** · names the extension | `L04` |
+| Snapshot of the data volume but not `pg_wal` | **50%** · volumes missing from set | `S01` |
+| Volumes snapshotted seconds apart, no consistency group | **50%** · not one consistent point | `S02` |
+| The restore host has the wrong PostgreSQL major | **80%** · binaries unavailable | `F04` |
+| A drill record is edited, stale, or for another backup | drill ignored, stays at **90%** | `F05` |
+
+<p align="center">
+  <img src="docs/assets/breakage.svg" alt="Several broken backups and their verdicts" width="900">
+</p>
+
+## Try it in 5 minutes
+
+All you need is Docker. The lab image contains PostgreSQL 16, pgBackRest,
+Restoric and a sample shop database. It's disposable and touches nothing on
+your machine.
 
 ```sh
-make build
+git clone https://github.com/buraktekin/restoric.git && cd restoric
+docker build -t restoric-lab -f examples/quickstart/Dockerfile .
+docker run --rm -it --hostname restoric-lab restoric-lab
 
-# Physical: pgBackRest
+# inside the container:
+lab.sh all        # sets up the database, backs it up, assesses, drills, breaks things
+```
+
+Then follow the **[hands-on walkthrough](docs/walkthrough.md)**. It runs the
+same steps one command at a time and explains what each output means.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph sources["Your backups (read-only)"]
+        A[pgBackRest repository]
+        B[pg_dump files]
+        C[Snapshot sets]
+    end
+    D[Restore drill<br/>sandbox restore + amcheck<br/>+ full read + your checks]
+    A & B & C --> E[Collectors<br/>evidence with SHA-256 IDs]
+    D -- signed record --> E
+    E --> F[Rule engine<br/>pure, deterministic]
+    F --> G{{READY / NOT_READY<br/>confidence · level · gaps}}
+    G --> H[text report]
+    G --> I[JSON report<br/>exit code 0 / 1]
+```
+
+- **Collectors** gather facts: manifests, checksums, WAL listings, dump
+  headers, snapshot metadata, PostgreSQL versions on the restore host.
+- **Rules** turn facts into `PASS`, `FAIL` or `??`. Unknown is never treated
+  as a pass.
+- **The engine** is a pure function of evidence, rules and time. Same inputs,
+  byte-identical report. `--save-evidence` + `restoric replay` gives auditors
+  the exact basis of any past verdict.
+
+## Use it on your own backups
+
+```sh
+make build    # needs Go 1.25+, produces bin/restoric
+
+# pgBackRest
 bin/restoric assess pgbackrest --repo /var/lib/pgbackrest --stanza main \
-  --config /etc/pgbackrest.conf
+  --config /etc/pgbackrest/pgbackrest.conf
 
-# Logical: pg_dump (+ globals, + optional dump.sha256 sidecar)
+# pg_dump (+ roles, + optional app.dump.sha256 next to it)
 bin/restoric assess dump --file app.dump --globals globals.sql
 
-# Snapshot: provider-neutral manifest or CloudNativePG VolumeSnapshots
+# Snapshots: Restoric manifest, or CloudNativePG VolumeSnapshots
 bin/restoric assess snapshot --manifest snapshotset.json
 kubectl get volumesnapshot -o json > vs.json
-bin/restoric assess snapshot --k8s vs.json --backup pg-main-20261107 \
+bin/restoric assess snapshot --k8s vs.json --backup pg-main-20261207 \
   --method backup_api --pg-version 16 --expect-roles data,wal
 ```
 
-Reaching 99%: run a drill, then pass the signed record.
+### Reaching READY: add a drill
 
 ```sh
-export RESTORIC_DRILL_KEY=$(openssl rand -base64 32)   # keep it secret
-REPO_PATH=/var/lib/pgbackrest scripts/drill-pgbackrest.sh main > drill.json
+export RESTORIC_DRILL_KEY=...            # from your secret store; same key for drill and assess
+REPO_PATH=/var/lib/pgbackrest CHECKS_SQL=checks.sql CHECKS_DB=app \
+  scripts/drill-pgbackrest.sh main > drill.json
 bin/restoric assess pgbackrest --repo /var/lib/pgbackrest --stanza main \
-  --config /etc/pgbackrest.conf --drill drill.json
+  --config /etc/pgbackrest/pgbackrest.conf --drill drill.json
 ```
 
-Exit codes: `0` READY, `1` NOT_READY, `2` error. Use `--format json` for the
-versioned report (`restoric.assessment/v1`) and `--save-evidence` to keep an
-evidence bundle that `restoric replay` re-assesses byte-identically.
+`checks.sql` holds one query per line, each must return `t`, for example
+`select count(*) > 0 from orders`. Run drills on a separate machine.
 
-See [docs/usage.md](docs/usage.md) for every rule and flag, and
-[docs/limitations.md](docs/limitations.md) for what v0.0.1 does not cover.
+### In cron or CI
 
-## Requirements
+Exit codes: **`0`** READY · **`1`** NOT_READY · **`2`** error.
 
-- Go 1.25 or newer, `make`, `golangci-lint` 2.8 or newer for `make lint`
-- On the assessing host: read access to the repository or dump;
-  `pg_restore` for archive dumps; PostgreSQL binaries to check restore-host fit
+```cron
+# nightly: assess the latest backup with the most recent drill record
+30 4 * * *  restoric assess pgbackrest --repo /var/lib/pgbackrest --stanza main --config /etc/pgbackrest/pgbackrest.conf --drill /var/lib/restoric/drill.json --format json > /var/lib/restoric/report.json || alert-oncall
+# weekly: prove a restore (RESTORIC_DRILL_KEY must be set for both jobs, e.g. in the crontab environment)
+0 3 * * 0   REPO_PATH=/var/lib/pgbackrest drill-pgbackrest.sh main > /var/lib/restoric/drill.json
+```
+
+```yaml
+# Example: .github/workflows/restore-readiness.yml on a self-hosted runner that can read the repository
+on:
+  schedule: [{ cron: "30 4 * * *" }]
+jobs:
+  assess:
+    runs-on: [self-hosted, backup-reader]
+    steps:
+      - run: |
+          restoric assess pgbackrest --repo /var/lib/pgbackrest --stanza main \
+            --config /etc/pgbackrest/pgbackrest.conf --drill /var/lib/restoric/drill.json \
+            --save-evidence evidence.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: restore-evidence, path: evidence.json }
+```
+
+## Status
+
+**v0.0.1** is a working MVP, tested end to end against real PostgreSQL 16 and
+pgBackRest 2.50 on every pull request (18 failure-injection scenarios plus
+the full walkthrough).
+
+| Backup family | Source | Without drill | With signed drill |
+| --- | --- | --- | --- |
+| Physical | pgBackRest repository on a local/POSIX path | up to 90% | 99.5% |
+| Logical | `pg_dump` custom, directory, tar or plain SQL | up to 90% | 99.5% |
+| Snapshot | Restoric manifest or CloudNativePG `VolumeSnapshot` JSON | up to 90% | 99.5% (no drill runner yet) |
+
+Not yet: S3/GCS/Azure repositories, encrypted pgBackRest repositories,
+WAL-G and Barman, assessment across timeline switches. See
+[limitations](docs/limitations.md).
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Walkthrough](docs/walkthrough.md) | Set up a database, back it up, assess, drill, break things |
+| [Usage](docs/usage.md) | Every command, flag and rule |
+| [Limitations](docs/limitations.md) | What v0.0.1 can't see yet |
+| [Architecture](docs/architecture/overview.md) | Recovery points, failure modes, pipeline |
+| [ADRs](docs/adr) | Why assess recovery points; the confidence model; drill evidence |
 
 ## Development
 
 ```sh
-make check                 # fmt-check, vet, lint, test
-sudo scripts/e2e-lab.sh    # real PostgreSQL + pgBackRest lab, 18 scenarios
+make check                  # gofmt check, vet, golangci-lint, tests
+sudo scripts/e2e-lab.sh     # real PostgreSQL + pgBackRest lab, 18 scenarios
 ```
 
-## Repository Layout
+Screenshots in `docs/assets` are generated from real runs: inside the lab,
+`scripts/screenshots/capture.sh OUT` captures the output, then
+`python3 scripts/screenshots/ansi2svg.py OUT docs/assets` and
+`python3 scripts/screenshots/art.py docs/assets` render the images.
 
-- `cmd/restoric`: CLI entry point.
-- `internal/assessment`: evidence contract, rules, engine, reports.
-- `internal/collectors`: read-only collectors (pgbackrest, pgdump, snapshot, env, drill).
-- `cmd/restoric-server`: future server entry point.
-- `internal`: private application packages.
-- `pkg`: public packages, if the project later exposes reusable APIs.
-- `configs`: configuration examples and defaults.
-- `docs/adr`: architecture decision records.
-- `docs/architecture`: architecture notes and diagrams.
-- `docs/engineering`: engineering practices and project conventions.
-- `docs/postgres`: PostgreSQL-specific notes.
-- `docs/roadmap`: planning documents.
-- `scripts`: helper scripts.
-- `testdata`: test fixtures and sample inputs.
+Repository layout: `cmd/restoric` (CLI), `internal/assessment` (evidence,
+rules, engine, reports), `internal/collectors` (read-only collectors),
+`examples/quickstart` (the lab), `scripts` (drill runners, e2e lab,
+screenshot tools), `docs`.
 
 ## License
 
-Restoric is licensed under the Apache License, Version 2.0.
+Apache License 2.0.
